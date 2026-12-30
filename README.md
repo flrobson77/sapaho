@@ -30,20 +30,18 @@ Para desenvolver, o servidor embutido do PHP basta: `php -S localhost:8000 -t pu
 
 ## Quem pode entrar
 
-Só entra quem está na tabela `usuarios`. Para dar acesso a um docente já cadastrado:
+Todo usuário é docente, mas só entra quem tem conta na tabela `usuarios`. Além de docente, a pessoa
+pode ser Coordenador, Diretor, Administrador e Desenvolvedor, em qualquer combinação. Para dar acesso,
+execute os comandos juntos:
 
 ```sql
-INSERT INTO usuarios (docente_id, nome, email, perfil)
-SELECT id, nome, email, 'Equipe' FROM docentes WHERE email = 'nome@ifsp.edu.br';
+SET @docente = (SELECT id FROM docentes WHERE email = 'nome@ifsp.edu.br');
+INSERT INTO usuarios (docente_id) VALUES (@docente);
+INSERT INTO usuario_perfis (docente_id, perfil) VALUES (@docente, 'Coordenador'), (@docente, 'Diretor');
 ```
 
-Para quem não é docente:
-
-```sql
-INSERT INTO usuarios (nome, email, perfil) VALUES ('Nome da Pessoa', 'nome@ifsp.edu.br', 'Equipe');
-```
-
-Para retirar o acesso, `UPDATE usuarios SET ativo = 0 WHERE email = 'nome@ifsp.edu.br';`. Vale na hora,
+Quem é só docente dispensa o último comando. Para retirar o acesso, execute o primeiro e depois
+`UPDATE usuarios SET ativo = 0 WHERE docente_id = @docente;`. Vale na hora,
 mesmo para quem está conectado.
 
 No primeiro acesso, ou quando esquece a senha, a pessoa informa o e-mail, recebe um código de

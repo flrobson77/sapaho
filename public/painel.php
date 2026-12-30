@@ -16,7 +16,8 @@ topo('Início', false);
             </form>
         </div>
         <h1>Olá, <?= e($usuario['nome']) ?></h1>
-        <p>Você entrou como <strong><?= e($usuario['email']) ?></strong>, com o perfil <?= e($usuario['perfil']) ?>.</p>
+        <p>Você entrou como <strong><?= e($usuario['email']) ?></strong>.</p>
+        <p>Perfis: <?= e(implode(', ', $usuario['perfis'])) ?>.</p>
         <p>As páginas de docentes, atribuição e horários vão aparecer aqui.</p>
 <?php
 rodape();

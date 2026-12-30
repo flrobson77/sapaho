@@ -55,7 +55,7 @@ function entrar(array $usuario): void
         'usuario_id' => (int) $usuario['id'],
         'marca'      => marca_da_senha($usuario['senha_hash']),
     ];
-    bd()->prepare('UPDATE usuarios SET ultimo_acesso = NOW() WHERE id = ?')->execute([$usuario['id']]);
+    bd()->prepare('UPDATE usuarios SET ultimo_acesso = NOW() WHERE docente_id = ?')->execute([$usuario['id']]);
 }
 
 function sair(): void
@@ -70,14 +70,16 @@ function marca_da_senha(string $senhaHash): string
     return hash('sha256', $senhaHash);
 }
 
-/** Devolve quem está conectado, ou null. Consulta o banco para que retirar o acesso valha na hora. */
+/** Devolve quem está conectado, com a lista de perfis, ou null. Consulta o banco para que retirar o acesso valha na hora. */
 function usuario_atual(): ?array
 {
     if (!isset($_SESSION['usuario_id'])) {
         return null;
     }
     $consulta = bd()->prepare(
-        'SELECT id, docente_id, nome, email, perfil, senha_hash FROM usuarios WHERE id = ? AND ativo = 1'
+        'SELECT d.id, d.nome, d.email, u.senha_hash
+           FROM usuarios u JOIN docentes d ON d.id = u.docente_id
+          WHERE u.docente_id = ? AND u.ativo = 1'
     );
     $consulta->execute([$_SESSION['usuario_id']]);
     $usuario = $consulta->fetch();
@@ -87,17 +89,24 @@ function usuario_atual(): ?array
         return null;
     }
     unset($usuario['senha_hash']);
+
+    $consulta = bd()->prepare('SELECT perfil FROM usuario_perfis WHERE docente_id = ? ORDER BY perfil');
+    $consulta->execute([$usuario['id']]);
+    $usuario['perfis'] = ['Docente', ...$consulta->fetchAll(PDO::FETCH_COLUMN)];
     return $usuario;
 }
 
-/** Use no início de toda página interna. Sem perfil informado, qualquer pessoa conectada entra. */
+/**
+ * Use no início de toda página interna. Basta ter um dos perfis informados, como em
+ * exigir_login('Coordenador', 'Diretor'). Sem perfil informado, qualquer pessoa conectada entra.
+ */
 function exigir_login(string ...$perfis): array
 {
     $usuario = usuario_atual();
     if ($usuario === null) {
         redirecionar('index.php');
     }
-    if ($perfis !== [] && !in_array($usuario['perfil'], $perfis, true)) {
+    if ($perfis !== [] && array_intersect($perfis, $usuario['perfis']) === []) {
         http_response_code(403);
         topo('Acesso restrito', false);
         echo '<h1>Acesso restrito</h1><p>Seu perfil não tem acesso a esta página.</p>';

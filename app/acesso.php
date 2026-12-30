@@ -26,7 +26,11 @@ function email_valido(string $email): bool
 
 function buscar_usuario(string $email): ?array
 {
-    $consulta = bd()->prepare('SELECT id, nome, email, senha_hash FROM usuarios WHERE email = ? AND ativo = 1');
+    $consulta = bd()->prepare(
+        'SELECT d.id, d.nome, d.email, u.senha_hash
+           FROM usuarios u JOIN docentes d ON d.id = u.docente_id
+          WHERE d.email = ? AND u.ativo = 1'
+    );
     $consulta->execute([$email]);
     return $consulta->fetch() ?: null;
 }
@@ -97,12 +101,12 @@ function criar_codigo(string $email): ?array
     $bd = bd();
     $bd->beginTransaction();
     // A trava na linha do usuário faz pedidos simultâneos passarem um de cada vez pela contagem
-    $bd->prepare('SELECT id FROM usuarios WHERE id = ? FOR UPDATE')->execute([$usuario['id']]);
-    $bd->prepare('DELETE FROM codigos_acesso WHERE usuario_id = ? AND criado_em < NOW() - INTERVAL 1 DAY')
+    $bd->prepare('SELECT docente_id FROM usuarios WHERE docente_id = ? FOR UPDATE')->execute([$usuario['id']]);
+    $bd->prepare('DELETE FROM codigos_acesso WHERE docente_id = ? AND criado_em < NOW() - INTERVAL 1 DAY')
         ->execute([$usuario['id']]);
     $consulta = $bd->prepare(
         'SELECT COUNT(*) AS dia, COALESCE(SUM(criado_em > NOW() - INTERVAL 1 HOUR), 0) AS hora
-           FROM codigos_acesso WHERE usuario_id = ?'
+           FROM codigos_acesso WHERE docente_id = ?'
     );
     $consulta->execute([$usuario['id']]);
     $pedidos = $consulta->fetch();
@@ -114,7 +118,7 @@ function criar_codigo(string $email): ?array
     }
 
     $bd->prepare(
-        'INSERT INTO codigos_acesso (usuario_id, codigo_hash, criado_em, expira_em)
+        'INSERT INTO codigos_acesso (docente_id, codigo_hash, criado_em, expira_em)
          VALUES (?, ?, NOW(), NOW() + INTERVAL ' . CODIGO_MINUTOS . ' MINUTE)'
     )->execute([$usuario['id'], $hash]);
     $id = (int) $bd->lastInsertId();
@@ -134,7 +138,7 @@ function conferir_codigo(int $id, string $codigo): ?int
     $conta->execute([$id]);
     $valido = $conta->rowCount() === 1;
 
-    $consulta = bd()->prepare('SELECT usuario_id, codigo_hash FROM codigos_acesso WHERE id = ?');
+    $consulta = bd()->prepare('SELECT docente_id, codigo_hash FROM codigos_acesso WHERE id = ?');
     $consulta->execute([$id]);
     $linha = $consulta->fetch();
 
@@ -143,7 +147,7 @@ function conferir_codigo(int $id, string $codigo): ?int
     }
     $usa = bd()->prepare('UPDATE codigos_acesso SET usado_em = NOW() WHERE id = ? AND usado_em IS NULL');
     $usa->execute([$id]);
-    return $usa->rowCount() === 1 ? (int) $linha['usuario_id'] : null;
+    return $usa->rowCount() === 1 ? (int) $linha['docente_id'] : null;
 }
 
 /** Devolve o problema da senha, ou null se ela serve. Tamanho protege mais do que exigir símbolos. */
@@ -163,12 +167,12 @@ function problema_da_senha(string $senha, string $repetida): ?string
 function gravar_senha(int $usuarioId, string $senha): ?array
 {
     $bd = bd();
-    $bd->prepare('UPDATE usuarios SET senha_hash = ? WHERE id = ? AND ativo = 1')
+    $bd->prepare('UPDATE usuarios SET senha_hash = ? WHERE docente_id = ? AND ativo = 1')
         ->execute([password_hash($senha, PASSWORD_BCRYPT, OPCOES_HASH), $usuarioId]);
-    $bd->prepare('UPDATE codigos_acesso SET usado_em = NOW() WHERE usuario_id = ? AND usado_em IS NULL')
+    $bd->prepare('UPDATE codigos_acesso SET usado_em = NOW() WHERE docente_id = ? AND usado_em IS NULL')
         ->execute([$usuarioId]);
 
-    $consulta = $bd->prepare('SELECT id, nome, email, senha_hash FROM usuarios WHERE id = ? AND ativo = 1');
+    $consulta = $bd->prepare('SELECT docente_id AS id, senha_hash FROM usuarios WHERE docente_id = ? AND ativo = 1');
     $consulta->execute([$usuarioId]);
     return $consulta->fetch() ?: null;
 }
