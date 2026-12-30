@@ -33,15 +33,15 @@ function registrar_alteracao(int $docenteId, int $autorId, string $acao, array $
     }
 }
 
-/** Alterações da mais nova para a mais antiga, cada uma com seus campos. Sem $docenteId, as de todos. */
-function buscar_alteracoes(?int $docenteId, ?int $limite = null): array
+/** Alterações da mais nova para a mais antiga, cada uma com seus campos. Sem $docenteId, as de todos, com ou sem os de teste. */
+function buscar_alteracoes(?int $docenteId, ?int $limite = null, bool $comTeste = false): array
 {
     $consulta = bd()->prepare(
         'SELECT a.id, a.docente_id, a.acao, a.criado_em, d.nome_guerra AS docente, d.excluido_em, q.nome_guerra AS autor
            FROM alteracoes_docente a
            JOIN docentes d ON d.id = a.docente_id
            JOIN docentes q ON q.id = a.autor_id'
-        . ($docenteId === null ? '' : ' WHERE a.docente_id = ?')
+        . ($docenteId !== null ? ' WHERE a.docente_id = ?' : ($comTeste ? '' : ' WHERE d.teste = 0'))
         . ' ORDER BY a.id DESC'
         . ($limite === null ? '' : " LIMIT $limite")    // inteiro garantido pelo tipo do parâmetro
     );

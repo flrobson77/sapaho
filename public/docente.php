@@ -66,7 +66,8 @@ topo_interno($docente['nome_guerra'], $usuario, 'docentes');
            ou escreva para <?= e(email_divergencias()) ?>.</p>
 <?php endif; ?>
 <?php foreach (grupos_docente() as $grupo => $campos):
-    if ($grupo === 'Substituição' && $docente['vinculo'] !== 'Substituto') {
+    if (($grupo === 'Substituição' && $docente['vinculo'] !== 'Substituto')
+        || ($grupo === 'Teste' && !tem_perfil($usuario, PERFIS_TESTE))) {
         continue;
     } ?>
         <section class="ficha">

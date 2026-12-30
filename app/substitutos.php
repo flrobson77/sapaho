@@ -14,13 +14,14 @@ function nomes_docentes(): array
  * Titulares que o formulário oferece: efetivos afastados (status diferente de Ativo) e ainda sem
  * substituto. O titular atual do docente continua na lista, mesmo que já tenha voltado.
  */
-function titulares_disponiveis(?int $docenteId, ?int $titularAtual): array
+function titulares_disponiveis(?int $docenteId, ?int $titularAtual, bool $comTeste): array
 {
     $consulta = bd()->prepare(
-        "SELECT t.id, CONCAT(t.nome_guerra, ' (', IF(t.excluido_em IS NULL, t.status, 'excluído'), ')')
+        "SELECT t.id, CONCAT(t.nome_guerra, ' (', IF(t.excluido_em IS NULL, t.status, 'excluído'), IF(t.teste = 1, ', teste', ''), ')')
            FROM docentes t
           WHERE t.id = ?
-             OR (t.vinculo = 'Efetivo' AND t.status <> 'Ativo' AND t.excluido_em IS NULL
+             OR (t.vinculo = 'Efetivo' AND t.status <> 'Ativo' AND t.excluido_em IS NULL"
+        . ($comTeste ? '' : ' AND t.teste = 0') . "
                  AND NOT EXISTS (SELECT 1 FROM docentes s
                                   WHERE s.titular_id = t.id AND s.excluido_em IS NULL AND s.id <> ?))
           ORDER BY t.nome_guerra"
@@ -33,13 +34,17 @@ function titulares_disponiveis(?int $docenteId, ?int $titularAtual): array
  * Confere o titular escolhido. Chame dentro da transação que grava o substituto: a trava na linha do
  * titular impede que duas pessoas liguem dois substitutos a ele ao mesmo tempo.
  */
-function problema_do_titular(int $titularId, ?int $docenteId): ?string
+function problema_do_titular(int $titularId, ?int $docenteId, bool $teste): ?string
 {
-    $consulta = bd()->prepare('SELECT vinculo, status, excluido_em FROM docentes WHERE id = ? FOR UPDATE');
+    $consulta = bd()->prepare('SELECT vinculo, status, excluido_em, teste FROM docentes WHERE id = ? FOR UPDATE');
     $consulta->execute([$titularId]);
     $titular = $consulta->fetch();
     if (!$titular || $titular['excluido_em'] !== null || $titular['vinculo'] !== 'Efetivo' || $titularId === $docenteId) {
         return 'O titular precisa ser um docente efetivo da lista.';
+    }
+    if (((int) $titular['teste'] === 1) !== $teste) {
+        // Misturados, o substituto de teste tiraria o titular real da conta dos descobertos
+        return 'Docente de teste só substitui docente de teste, e docente real só substitui docente real.';
     }
     if ($titular['status'] === 'Ativo') {
         return 'Este docente está Ativo. Só tem substituto quem está afastado: mude antes o status dele.';
@@ -59,7 +64,7 @@ function listar_substitutos(): array
         "SELECT v.id, v.nome_guerra, v.situacao, COALESCE(v.renovacao, v.limite_contrato) AS prazo, v.limite_contrato,
                 t.nome_guerra AS titular, t.status AS titular_status, t.excluido_em IS NOT NULL AS titular_excluido
            FROM vw_docentes v LEFT JOIN docentes t ON t.id = v.titular_id
-          WHERE v.vinculo = 'Substituto' AND v.excluido_em IS NULL
+          WHERE v.vinculo = 'Substituto' AND v.excluido_em IS NULL AND v.teste = 0
           ORDER BY prazo, v.nome_guerra"
     )->fetchAll();
 }

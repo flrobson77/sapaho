@@ -61,7 +61,7 @@ function listas_do_dashboard(): array
                 (SELECT GROUP_CONCAT(s.nome_guerra ORDER BY s.nome_guerra SEPARATOR ', ')
                    FROM docentes s WHERE s.titular_id = v.id AND s.excluido_em IS NULL) AS substituto
            FROM vw_docentes v LEFT JOIN docentes t ON t.id = v.titular_id
-          WHERE v.excluido_em IS NULL
+          WHERE v.excluido_em IS NULL AND v.teste = 0
           ORDER BY v.nome_guerra"
     )->fetchAll();
 

@@ -14,6 +14,9 @@ const PERFIS_ACESSO = ['Administrador', 'Desenvolvedor', 'Diretor'];
 // Quem lê a documentação e o diário do sistema
 const PERFIS_DOCUMENTACAO = ['Administrador', 'Desenvolvedor'];
 
+// Quem marca e vê os docentes de teste
+const PERFIS_TESTE = ['Administrador', 'Desenvolvedor'];
+
 function iniciar_sessao(): void
 {
     session_name('sapaho');

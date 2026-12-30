@@ -48,6 +48,10 @@ function grupos_docente(): array
             'dispensado_pit' => ['rotulo' => 'Dispensado do PIT', 'opcoes' => SIM_NAO, 'padrao' => '0'],
             'observacao'     => ['rotulo' => 'Observação', 'max' => 255, 'opcional' => true],
         ],
+        // Só para PERFIS_TESTE; os outros perfis não veem o grupo, e o valor gravado não muda
+        'Teste' => [
+            'teste' => ['rotulo' => 'Docente de teste', 'opcoes' => SIM_NAO, 'padrao' => '0', 'ajuda' => 'De teste, não conta na lista de docentes nem no dashboard.'],
+        ],
     ];
 }
 
@@ -57,14 +61,27 @@ function campos_docente(): array
     return array_merge(...array_values(grupos_docente()));
 }
 
-/** Efetivos, ou todos os excluídos. Os substitutos da lista vêm de listar_substitutos(). */
-function listar_docentes(bool $excluidos = false): array
+/** Efetivos da lista. Os substitutos vêm de listar_substitutos(), e os de teste, de listar_docentes_de_teste(). */
+function listar_docentes(): array
 {
-    return bd()->query(
-        'SELECT id, nome_guerra, status, funcao, email FROM docentes
-          WHERE ' . ($excluidos ? 'excluido_em IS NOT NULL' : "excluido_em IS NULL AND vinculo = 'Efetivo'") . '
-          ORDER BY nome_guerra'
-    )->fetchAll();
+    return buscar_linhas_da_lista("excluido_em IS NULL AND teste = 0 AND vinculo = 'Efetivo'");
+}
+
+function listar_docentes_de_teste(): array
+{
+    return buscar_linhas_da_lista('excluido_em IS NULL AND teste = 1');
+}
+
+function listar_docentes_excluidos(bool $comTeste): array
+{
+    return buscar_linhas_da_lista('excluido_em IS NOT NULL' . ($comTeste ? '' : ' AND teste = 0'));
+}
+
+/** $condicao é sempre um texto fixo das funções acima, nunca do navegador. */
+function buscar_linhas_da_lista(string $condicao): array
+{
+    return bd()->query("SELECT id, nome_guerra, status, funcao, email FROM docentes WHERE $condicao ORDER BY nome_guerra")
+        ->fetchAll();
 }
 
 /** Busca pela visão, que já traz AR, dias e situação calculados. */
@@ -75,12 +92,16 @@ function buscar_docente(int $id): ?array
     return $consulta->fetch() ?: null;
 }
 
-/** Docente do ?id= da página. Se não existe, ou foi excluído e a página não aceita, responde 404 e encerra. */
+/**
+ * Docente do ?id= da página. Responde 404 e encerra se ele não existe, se foi excluído e a página não
+ * aceita, ou se é de teste e quem pede não os vê. A própria ficha a pessoa sempre vê.
+ */
 function docente_da_pagina(array $usuario, bool $aceitaExcluido = false): array
 {
     $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
     $docente = is_int($id) ? buscar_docente($id) : null;
-    if ($docente === null || ($docente['excluido_em'] !== null && !$aceitaExcluido)) {
+    if ($docente === null || ($docente['excluido_em'] !== null && !$aceitaExcluido)
+        || ((int) $docente['teste'] === 1 && $docente['id'] !== $usuario['id'] && !tem_perfil($usuario, PERFIS_TESTE))) {
         http_response_code(404);
         topo_interno('Docente não encontrado', $usuario, 'docentes');
         echo '<h1>Docente não encontrado</h1><p><a href="docentes.php">Voltar para a lista de docentes</a></p>';
@@ -97,7 +118,7 @@ function sugestoes_docente(): array
     foreach (campos_docente() as $nome => $campo) {
         if (isset($campo['sugerir'])) {
             // $nome vem da lista acima, nunca do navegador
-            $sugestoes[$nome] = bd()->query("SELECT DISTINCT $nome FROM docentes WHERE $nome IS NOT NULL ORDER BY $nome")
+            $sugestoes[$nome] = bd()->query("SELECT DISTINCT $nome FROM docentes WHERE $nome IS NOT NULL AND teste = 0 ORDER BY $nome")
                 ->fetchAll(PDO::FETCH_COLUMN);
         }
     }
@@ -182,7 +203,7 @@ function gravar_docente(?int $id, array $dados, string $versao, array $autor, ?a
             && (string) ($atual['titular_id'] ?? '') !== $dados['titular_id'];
 
         if ($id === null) {
-            if ($titularMudou(null) && ($problema = problema_do_titular((int) $dados['titular_id'], null)) !== null) {
+            if ($titularMudou(null) && ($problema = problema_do_titular((int) $dados['titular_id'], null, $dados['teste'] === '1')) !== null) {
                 $bd->rollBack();
                 return ['erros' => ['titular_id' => $problema]];
             }
@@ -201,13 +222,15 @@ function gravar_docente(?int $id, array $dados, string $versao, array $autor, ?a
                 return ['erros' => ['geral' => 'Outra pessoa alterou ou excluiu esta ficha enquanto você editava, e nada foi gravado. Abra a ficha de novo para ver os dados atuais.']];
             }
 
-            // Quem tem substituto é titular, e titular é sempre efetivo
-            if ($dados['vinculo'] === 'Substituto' && ($substituto = substituto_de($id)) !== null) {
+            // Quem tem substituto é titular: precisa ser efetivo, e os dois são de teste ou nenhum é
+            $testeMudou = $dados['teste'] !== (string) $atual['teste'];
+            if (($dados['vinculo'] === 'Substituto' || $testeMudou) && ($substituto = substituto_de($id)) !== null) {
                 $bd->rollBack();
-                return ['erros' => ['vinculo' => "{$substituto['nome_guerra']} está no lugar deste docente. Encerre antes esse vínculo."]];
+                return ['erros' => [$testeMudou ? 'teste' : 'vinculo' => "{$substituto['nome_guerra']} está no lugar deste docente. Encerre antes esse vínculo."]];
             }
 
-            if ($titularMudou($atual) && ($problema = problema_do_titular((int) $dados['titular_id'], $id)) !== null) {
+            if (($titularMudou($atual) || ($testeMudou && $dados['titular_id'] !== null))
+                && ($problema = problema_do_titular((int) $dados['titular_id'], $id, $dados['teste'] === '1')) !== null) {
                 $bd->rollBack();
                 return ['erros' => ['titular_id' => $problema]];
             }

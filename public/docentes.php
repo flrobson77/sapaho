@@ -8,31 +8,19 @@ require __DIR__ . '/../app/inicio.php';
 $excluidos = ($_GET['excluidos'] ?? '') === '1';
 $usuario = exigir_login(...($excluidos ? PERFIS_ACESSO : PERFIS_GESTAO));
 $podeExcluir = tem_perfil($usuario, PERFIS_ACESSO);
-$docentes = listar_docentes($excluidos);
+$verTeste = tem_perfil($usuario, PERFIS_TESTE);
+$docentes = $excluidos ? listar_docentes_excluidos($verTeste) : listar_docentes();
 $substitutos = $excluidos ? [] : listar_substitutos();
+$deTeste = $verTeste && !$excluidos ? listar_docentes_de_teste() : [];
 
 $aviso = $_SESSION['aviso'] ?? null;
 unset($_SESSION['aviso']);
 
 $titulo = $excluidos ? 'Docentes excluídos' : 'Docentes';
-topo_interno($titulo, $usuario, 'docentes');
+
+/** Lista com status, função e e-mail, usada para os efetivos, os de teste e os excluídos. */
+$mostrarLista = function (array $docentes) use ($usuario, $podeExcluir, $excluidos): void {
 ?>
-<?php if ($excluidos): ?>
-        <p class="voltar"><a href="docentes.php">Voltar para a lista</a></p>
-<?php endif; ?>
-        <?php mensagem($aviso, 'certo'); ?>
-        <div class="titulo">
-            <h1><?= e($titulo) ?> <small><?= count($docentes) + count($substitutos) ?></small></h1>
-<?php if (!$excluidos): ?>
-            <a class="botao" href="docente-editar.php">Incluir docente</a>
-<?php endif; ?>
-        </div>
-<?php if ($substitutos !== []): ?>
-        <h2 class="secao">Efetivos <small><?= count($docentes) ?></small></h2>
-<?php endif; ?>
-<?php if ($docentes === []): ?>
-        <p><?= $excluidos ? 'Nenhum docente excluído.' : 'Nenhum docente cadastrado.' ?></p>
-<?php else: ?>
         <div class="lista<?= $podeExcluir ? ' com-acao' : '' ?>">
             <div class="lista-cabecalho" aria-hidden="true"><span>Nome de guerra</span><span>Status</span><span>Função</span><span>E-mail</span></div>
             <ul>
@@ -51,6 +39,28 @@ topo_interno($titulo, $usuario, 'docentes');
 <?php endforeach; ?>
             </ul>
         </div>
+<?php
+};
+
+topo_interno($titulo, $usuario, 'docentes');
+?>
+<?php if ($excluidos): ?>
+        <p class="voltar"><a href="docentes.php">Voltar para a lista</a></p>
+<?php endif; ?>
+        <?php mensagem($aviso, 'certo'); ?>
+        <div class="titulo">
+            <h1><?= e($titulo) ?> <small><?= count($docentes) + count($substitutos) ?></small></h1>
+<?php if (!$excluidos): ?>
+            <a class="botao" href="docente-editar.php">Incluir docente</a>
+<?php endif; ?>
+        </div>
+<?php if ($substitutos !== []): ?>
+        <h2 class="secao">Efetivos <small><?= count($docentes) ?></small></h2>
+<?php endif; ?>
+<?php if ($docentes === []): ?>
+        <p><?= $excluidos ? 'Nenhum docente excluído.' : 'Nenhum docente cadastrado.' ?></p>
+<?php else: ?>
+<?php $mostrarLista($docentes); ?>
 <?php endif; ?>
 <?php if ($substitutos !== []): ?>
         <h2 class="secao">Substitutos <small><?= count($substitutos) ?></small></h2>
@@ -76,6 +86,12 @@ topo_interno($titulo, $usuario, 'docentes');
 <?php endforeach; ?>
             </ul>
         </div>
+<?php endif; ?>
+<?php if ($verTeste && !$excluidos): ?>
+        <h2 class="secao">Docentes de teste <small><?= count($deTeste) ?></small></h2>
+        <p>Só Administrador e Desenvolvedor veem esta seção. Quem está aqui não conta na lista nem no dashboard.
+            <a href="docente-editar.php?teste=1">Incluir docente de teste</a></p>
+<?php if ($deTeste !== []) { $mostrarLista($deTeste); } ?>
 <?php endif; ?>
 <?php if ($podeExcluir && !$excluidos): ?>
         <p class="apoio"><a href="docentes.php?excluidos=1">Docentes excluídos</a></p>
