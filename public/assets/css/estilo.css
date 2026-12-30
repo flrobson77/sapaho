@@ -142,6 +142,10 @@ button:hover, .botao:hover { background: var(--verde-escuro); }
 .formulario select { height: 3rem; }
 .formulario input { height: 3rem; }
 .formulario [aria-invalid] { border: 2px solid var(--erro); }
+.formulario .opcao { display: grid; grid-template-columns: auto 1fr; gap: 0 .75rem; align-items: center; margin: 0; padding: .6rem 0; }
+.formulario .opcao input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--verde); }
+.formulario .opcao small { grid-column: 2; font-size: .9rem; font-weight: 400; color: var(--apoio); }
+.formulario .uma-coluna { display: block; }
 .ajuda, .erro-campo { margin: .35rem 0 0; font-size: .9rem; color: var(--apoio); }
 .erro-campo { font-weight: 600; color: var(--erro); }
 .acoes { display: flex; align-items: center; gap: 1.5rem; }

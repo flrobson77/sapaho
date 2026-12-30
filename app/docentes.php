@@ -152,7 +152,7 @@ function versao_docente(array $docente): string
  * Inclui o docente ($id null) ou altera um existente, e registra no histórico. Devolve ['id' => ...] quando gravou,
  * ou ['erros' => [...]]; a chave 'geral' é o erro que não pertence a um campo.
  */
-function gravar_docente(?int $id, array $dados, string $versao, int $autorId): array
+function gravar_docente(?int $id, array $dados, string $versao, array $autor): array
 {
     $dados = array_map(fn(string $valor): ?string => $valor === '' ? null : $valor, $dados);
     $colunas = array_keys($dados);    // vêm de campos_docente(), nunca do navegador
@@ -177,6 +177,14 @@ function gravar_docente(?int $id, array $dados, string $versao, int $autorId): a
                 return ['erros' => ['geral' => 'Outra pessoa alterou esta ficha enquanto você editava, e nada foi gravado. Abra a ficha de novo para ver os dados atuais.']];
             }
 
+            // O e-mail é o login e recebe o código que troca a senha. Sem esta regra, um Coordenador
+            // poderia pôr o próprio e-mail na ficha de um Diretor e entrar como ele.
+            if ($dados['email'] !== $atual['email'] && !tem_perfil($autor, PERFIS_ACESSO)
+                && tem_perfil(buscar_acesso($id), PERFIS_ACESSO)) {
+                $bd->rollBack();
+                return ['erros' => ['email' => 'Só Diretor, Administrador ou Desenvolvedor troca o e-mail de quem tem um desses perfis.']];
+            }
+
             $bd->prepare('UPDATE docentes SET ' . implode(' = ?, ', $colunas) . ' = ? WHERE id = ?')
                 ->execute([...array_values($dados), $id]);
 
@@ -189,7 +197,7 @@ function gravar_docente(?int $id, array $dados, string $versao, int $autorId): a
         // Relê o que ficou gravado: o histórico compara banco com banco, não com o texto digitado
         $consulta = $bd->prepare('SELECT * FROM docentes WHERE id = ?');
         $consulta->execute([$id]);
-        registrar_alteracao($id, $autorId, $atual, $consulta->fetch());
+        registrar_alteracao($id, (int) $autor['id'], campos_docente(), $atual, $consulta->fetch());
         $bd->commit();
         return ['id' => $id];
     } catch (PDOException $erro) {

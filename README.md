@@ -32,18 +32,18 @@ Para desenvolver, o servidor embutido do PHP basta: `php -S localhost:8000 -t pu
 ## Quem pode entrar
 
 Todo usuário é docente, mas só entra quem tem conta na tabela `usuarios`. Além de docente, a pessoa
-pode ser Coordenador, Diretor, Administrador e Desenvolvedor, em qualquer combinação. Para dar acesso,
-execute os comandos juntos:
+pode ser Coordenador, Diretor, Administrador e Desenvolvedor, em qualquer combinação.
+
+Diretor, Administrador e Desenvolvedor dão e retiram acesso e perfis em "Alterar perfil", na ficha do
+docente. Só a primeira pessoa precisa do banco:
 
 ```sql
 SET @docente = (SELECT id FROM docentes WHERE email = 'nome@ifsp.edu.br');
 INSERT INTO usuarios (docente_id) VALUES (@docente);
-INSERT INTO usuario_perfis (docente_id, perfil) VALUES (@docente, 'Coordenador'), (@docente, 'Diretor');
+INSERT INTO usuario_perfis (docente_id, perfil) VALUES (@docente, 'Administrador');
 ```
 
-Quem é só docente dispensa o último comando. Para retirar o acesso, execute o primeiro e depois
-`UPDATE usuarios SET ativo = 0 WHERE docente_id = @docente;`. Vale na hora,
-mesmo para quem está conectado.
+Retirar o acesso ou um perfil vale na hora, mesmo para quem está conectado.
 
 No primeiro acesso, ou quando esquece a senha, a pessoa informa o e-mail, recebe um código de
 6 números e cria a senha. Ninguém da equipe conhece ou define a senha de outra pessoa.
@@ -75,6 +75,7 @@ e de depois. O que for alterado direto no banco, pelo phpMyAdmin, não entra no 
 | `docentes.php` | Lista nome de guerra, função e e-mail; a linha abre a ficha |
 | `docente.php?id=` | Ficha com todos os dados, só leitura |
 | `docente-editar.php` | Altera, com `?id=`, ou inclui |
+| `docente-perfil.php?id=` | Acesso e perfis; só Diretor, Administrador e Desenvolvedor (`PERFIS_ACESSO`) |
 
 | Decisão | Motivo |
 |---|---|
@@ -83,9 +84,11 @@ e de depois. O que for alterado direto no banco, pelo phpMyAdmin, não entra no 
 | Salvar compara a ficha com a que foi aberta | Se duas pessoas editam ao mesmo tempo, a segunda não apaga o trabalho da primeira |
 | E-mail e nome de guerra repetidos são barrados pela chave única do banco | Consultar antes de gravar deixaria uma brecha entre os dois passos |
 | Histórico gravado na mesma transação que altera o docente | Não existe alteração sem registro, nem registro de algo que falhou |
+| Ninguém retira de si o último perfil que altera perfis | Sempre sobra alguém para administrar os acessos |
+| Coordenador não troca o e-mail de Diretor, Administrador ou Desenvolvedor | O e-mail recebe o código de senha: trocá-lo seria tomar a conta |
 | Trocar o e-mail cancela os códigos de acesso pendentes | Eles foram para o endereço antigo |
 
-Incluir um docente não dá acesso ao sistema: isso continua em "Quem pode entrar".
+Incluir um docente não dá acesso ao sistema: isso é feito em "Alterar perfil".
 
 ## Dados e senhas
 

@@ -15,6 +15,7 @@ if (!$gestao && ($_GET['id'] ?? '') !== (string) $usuario['id']) {
 }
 
 $docente = docente_da_pagina($usuario);
+$acesso = tem_perfil($usuario, PERFIS_ACESSO) ? buscar_acesso((int) $docente['id']) : null;
 $alteracoes = buscar_alteracoes((int) $docente['id']);
 
 $aviso = $_SESSION['aviso'] ?? null;
@@ -38,7 +39,12 @@ topo_interno($docente['nome_guerra'], $usuario, 'docentes');
         <div class="titulo">
             <h1><?= e($docente['nome_guerra']) ?></h1>
 <?php if ($gestao): ?>
-            <a class="botao" href="docente-editar.php?id=<?= (int) $docente['id'] ?>">Alterar dados</a>
+            <div class="acoes">
+<?php if ($acesso !== null): ?>
+                <a href="docente-perfil.php?id=<?= (int) $docente['id'] ?>">Alterar perfil</a>
+<?php endif; ?>
+                <a class="botao" href="docente-editar.php?id=<?= (int) $docente['id'] ?>">Alterar dados</a>
+            </div>
 <?php endif; ?>
         </div>
 <?php if (!$gestao): ?>
@@ -58,6 +64,16 @@ topo_interno($docente['nome_guerra'], $usuario, 'docentes');
             </dl>
         </section>
 <?php endforeach; ?>
+<?php if ($acesso !== null): ?>
+        <section class="ficha">
+            <h2>Perfil de usuário</h2>
+            <dl>
+<?php foreach (campos_acesso() as $nome => $campo): ?>
+                <div><dt><?= e($campo['rotulo']) ?></dt><dd><?= e(mostrar_campo($campo, valores_acesso($acesso)[$nome])) ?></dd></div>
+<?php endforeach; ?>
+            </dl>
+        </section>
+<?php endif; ?>
         <section class="ficha">
             <h2>Histórico de alterações</h2>
 <?php mostrar_alteracoes($alteracoes, false); ?>
