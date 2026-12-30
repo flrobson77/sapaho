@@ -28,6 +28,10 @@ function grupos_docente(): array
             'funcao'     => ['rotulo' => 'Função', 'max' => 40, 'sugerir' => true, 'opcional' => true, 'ajuda' => 'Deixe em branco se não exerce função.'],
             'status'     => ['rotulo' => 'Status', 'opcoes' => $lista('Ativo', 'Institucional', 'Capacitação', 'Saúde', 'Direção'), 'padrao' => 'Ativo'],
         ],
+        // Só para vínculo Substituto; para efetivo, o campo fica vazio e a ficha não mostra o grupo
+        'Substituição' => [
+            'titular_id' => ['rotulo' => 'Titular', 'opcoes' => nomes_docentes(), 'opcional' => true, 'ajuda' => 'Aparecem os efetivos afastados (status diferente de Ativo) que ainda não têm substituto.'],
+        ],
         'Formação e concurso' => [
             'titulacao'         => ['rotulo' => 'Titulação', 'opcoes' => $lista('Graduação', 'Especialista', 'Mestrado', 'Doutorado')],
             'area_conhecimento' => ['rotulo' => 'Área do conhecimento', 'max' => 60, 'sugerir' => true],
@@ -53,18 +57,20 @@ function campos_docente(): array
     return array_merge(...array_values(grupos_docente()));
 }
 
+/** Efetivos, ou todos os excluídos. Os substitutos da lista vêm de listar_substitutos(). */
 function listar_docentes(bool $excluidos = false): array
 {
     return bd()->query(
         'SELECT id, nome_guerra, funcao, email FROM docentes
-          WHERE excluido_em IS ' . ($excluidos ? 'NOT NULL' : 'NULL') . ' ORDER BY nome_guerra'
+          WHERE ' . ($excluidos ? 'excluido_em IS NOT NULL' : "excluido_em IS NULL AND vinculo = 'Efetivo'") . '
+          ORDER BY nome_guerra'
     )->fetchAll();
 }
 
 /** Busca pela visão, que já traz AR, dias e situação calculados. */
 function buscar_docente(int $id): ?array
 {
-    $consulta = bd()->prepare('SELECT v.*, d.excluido_em FROM vw_docentes v JOIN docentes d ON d.id = v.id WHERE v.id = ?');
+    $consulta = bd()->prepare('SELECT * FROM vw_docentes WHERE id = ?');
     $consulta->execute([$id]);
     return $consulta->fetch() ?: null;
 }
@@ -106,6 +112,9 @@ function docente_do_formulario(): array
         $dados[$nome] = trim(preg_replace('/\s+/u', ' ', campo($nome)) ?? '');
     }
     $dados['tipo_aula'] = mb_strtoupper($dados['tipo_aula']);
+    if ($dados['vinculo'] !== 'Substituto') {
+        $dados['titular_id'] = '';
+    }
     return $dados;
 }
 
@@ -131,6 +140,9 @@ function problemas_do_docente(array $dados): array
     }
     if (!isset($erros['la']) && !isset($erros['ia']) && (int) $dados['ia'] > (int) $dados['la']) {
         $erros['ia'] = 'IA não pode ser maior que LA.';
+    }
+    if ($dados['vinculo'] === 'Substituto' && $dados['titular_id'] === '') {
+        $erros['titular_id'] = 'Escolha quem este docente substitui.';
     }
     return $erros;
 }
@@ -165,7 +177,15 @@ function gravar_docente(?int $id, array $dados, string $versao, array $autor, ?a
     $atual = null;
 
     try {
+        // Titular novo passa pelas regras; o que já estava fica, mesmo que ele tenha voltado a Ativo
+        $titularMudou = fn(?array $atual): bool => $dados['titular_id'] !== null
+            && (string) ($atual['titular_id'] ?? '') !== $dados['titular_id'];
+
         if ($id === null) {
+            if ($titularMudou(null) && ($problema = problema_do_titular((int) $dados['titular_id'], null)) !== null) {
+                $bd->rollBack();
+                return ['erros' => ['titular_id' => $problema]];
+            }
             $bd->prepare(
                 'INSERT INTO docentes (' . implode(', ', $colunas) . ')
                  VALUES (' . implode(', ', array_fill(0, count($colunas), '?')) . ')'
@@ -179,6 +199,11 @@ function gravar_docente(?int $id, array $dados, string $versao, array $autor, ?a
             if (!$atual || $atual['excluido_em'] !== null || !hash_equals(versao_docente($atual), $versao)) {
                 $bd->rollBack();
                 return ['erros' => ['geral' => 'Outra pessoa alterou ou excluiu esta ficha enquanto você editava, e nada foi gravado. Abra a ficha de novo para ver os dados atuais.']];
+            }
+
+            if ($titularMudou($atual) && ($problema = problema_do_titular((int) $dados['titular_id'], $id)) !== null) {
+                $bd->rollBack();
+                return ['erros' => ['titular_id' => $problema]];
             }
 
             // O e-mail é o login e recebe o código que troca a senha. Sem esta regra, um Coordenador

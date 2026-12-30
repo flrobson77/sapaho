@@ -59,6 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $sugestoes = sugestoes_docente();
+$titulares = titulares_disponiveis($id, $docente['titular_id'] ?? null);
 $titulo = $docente === null ? 'Incluir docente' : 'Alterar ' . $docente['nome_guerra'];
 $cancelar = $docente === null ? 'docentes.php' : "docente.php?id=$id";
 
@@ -69,8 +70,11 @@ topo_interno($titulo, $usuario, 'docentes');
         <form method="post" class="formulario">
             <?= campo_csrf() ?>
             <input type="hidden" name="versao" value="<?= e($versao) ?>">
-<?php foreach (grupos_docente() as $grupo => $campos): ?>
-            <fieldset>
+<?php foreach (grupos_docente() as $grupo => $campos):
+    if (isset($campos['titular_id'])) {
+        $campos['titular_id']['opcoes'] = $titulares;
+    } ?>
+            <fieldset<?= $grupo === 'Substituição' ? ' class="so-substituto"' : '' ?>>
                 <legend><?= e($grupo) ?></legend>
 <?php foreach ($campos as $nome => $campo) {
     campo_formulario($nome, $campo, (string) $dados[$nome], $erros[$nome] ?? null, $sugestoes[$nome] ?? []);

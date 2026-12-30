@@ -28,8 +28,16 @@ $calculados = [
         'Dias desde a posse' => $docente['dias'],
         'Situação'           => mb_convert_case($docente['situacao'], MB_CASE_TITLE),
     ],
+    'Substituição' => [
+        'Próxima renovação' => mostrar_prazo($docente['renovacao']),
+        'Limite de 2 anos'  => mostrar_prazo($docente['limite_contrato']),
+    ],
     'Carga de aulas' => ['AR (aulas reais)' => $docente['ar']],
 ];
+$substituto = substituto_de((int) $docente['id']);
+if ($substituto !== null) {
+    $calculados['Vida funcional']['Substituto'] = $substituto['nome_guerra'];
+}
 
 topo_interno($docente['nome_guerra'], $usuario, 'docentes');
 ?>
@@ -57,7 +65,10 @@ topo_interno($docente['nome_guerra'], $usuario, 'docentes');
         <p>Encontrou algum dado errado? <a href="<?= e(link_divergencia($docente)) ?>">Avise por e-mail</a>
            ou escreva para <?= e(email_divergencias()) ?>.</p>
 <?php endif; ?>
-<?php foreach (grupos_docente() as $grupo => $campos): ?>
+<?php foreach (grupos_docente() as $grupo => $campos):
+    if ($grupo === 'Substituição' && $docente['vinculo'] !== 'Substituto') {
+        continue;
+    } ?>
         <section class="ficha">
             <h2><?= e($grupo) ?></h2>
             <dl>

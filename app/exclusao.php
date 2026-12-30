@@ -29,6 +29,11 @@ function mudar_exclusao(int $docenteId, array $autor, bool $excluir): ?string
             return 'Seu perfil mudou, e você não pode mais fazer isso. Nada foi gravado.';
         }
 
+        if (!$excluir && ($outro = substituto_no_lugar_de($docenteId)) !== null) {
+            $bd->rollBack();
+            return "O titular desta pessoa já tem outro substituto: $outro. Encerre antes esse vínculo.";
+        }
+
         $antes = valores_acesso(buscar_acesso($docenteId));
         $marca = $bd->prepare(
             $excluir ? 'UPDATE docentes SET excluido_em = NOW() WHERE id = ? AND excluido_em IS NULL'
