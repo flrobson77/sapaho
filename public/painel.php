@@ -8,7 +8,7 @@ $usuario = exigir_login();
 
 // Cada docente vê o que mudou na própria ficha; os perfis de gestão, o que mudou em todas
 $gestao = e_gestao($usuario);
-$alteracoes = buscar_alteracoes($gestao ? null : (int) $usuario['id'], ULTIMAS_ALTERACOES);
+$alteracoes = buscar_alteracoes($gestao ? null : (int) $usuario['id'], ULTIMAS_ALTERACOES, tem_perfil($usuario, PERFIS_TESTE));
 
 topo_interno('Início', $usuario);
 ?>

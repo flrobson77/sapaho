@@ -13,12 +13,21 @@ $dados = $docente ?? array_map(fn(array $campo): string => $campo['padrao'] ?? '
 $versao = $docente === null ? '' : versao_docente($docente);
 $erros = [];
 
+// O link "Incluir docente de teste" da lista já traz a opção marcada
+$marcaTeste = tem_perfil($usuario, PERFIS_TESTE);
+if ($docente === null && $marcaTeste && ($_GET['teste'] ?? '') === '1') {
+    $dados['teste'] = '1';
+}
+
 // Dar acesso é de quem altera perfis: o Coordenador inclui o docente, mas sem conta
 $criaConta = $docente === null && tem_perfil($usuario, PERFIS_ACESSO);
 $primeiroAcesso = 'codigo';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $dados = docente_do_formulario();
+    if (!$marcaTeste) {
+        $dados['teste'] = (string) ($docente['teste'] ?? '0');    // ignora o que vier do navegador
+    }
     $versao = campo('versao');    // a de quando a pessoa abriu o formulário, não a de agora
 
     $erros = csrf_valido()
@@ -59,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $sugestoes = sugestoes_docente();
-$titulares = titulares_disponiveis($id, $docente['titular_id'] ?? null);
+$titulares = titulares_disponiveis($id, $docente['titular_id'] ?? null, $marcaTeste);
 $titulo = $docente === null ? 'Incluir docente' : 'Alterar ' . $docente['nome_guerra'];
 $cancelar = $docente === null ? 'docentes.php' : "docente.php?id=$id";
 
@@ -71,6 +80,9 @@ topo_interno($titulo, $usuario, 'docentes');
             <?= campo_csrf() ?>
             <input type="hidden" name="versao" value="<?= e($versao) ?>">
 <?php foreach (grupos_docente() as $grupo => $campos):
+    if ($grupo === 'Teste' && !$marcaTeste) {
+        continue;
+    }
     if (isset($campos['titular_id'])) {
         $campos['titular_id']['opcoes'] = $titulares;
     } ?>
