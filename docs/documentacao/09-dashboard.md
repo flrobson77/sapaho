@@ -13,11 +13,20 @@ O item Dashboard, no menu, reproduz o "Relatório dos Docentes" do final da aba 
 | Titulação | Efetivos e substitutos por titulação, e a parcela com mestrado ou doutorado |
 | Área de atuação | Docentes e aulas de cada área do concurso, da que tem mais aulas para a que tem menos |
 
-## Docentes de cada área
+## Conferência dos números
 
-Um clique na área abre a lista dos docentes dela, com vínculo, status, função e aulas de cada um, e o total no alto. A linha abre a ficha. A lista usa a mesma regra do dashboard, então a quantidade e a soma das aulas são iguais às da tabela. É onde conferir de quem são as aulas de uma área.
+Todo número é um link para a lista dos docentes que ele conta, e a linha de cada docente abre a ficha. Assim, qualquer total pode ser conferido em dois cliques.
 
-A sigla vai no endereço (`dashboard-area.php?sigla=MAT`), e assim a lista pode ser guardada nos favoritos. Ela chega à consulta como parâmetro do prepared statement, nunca como parte do SQL.
+| Clique em | A lista mostra |
+|---|---|
+| Efetivos, Substitutos, Ativos e substitutos, Total de aulas | Todos os docentes do total; nos substitutos, também o titular |
+| Saldo | Os efetivos afastados, com o substituto de cada um |
+| Um status | Os efetivos nesse status; em Capacitação, Direção, Institucional e Saúde, também o substituto |
+| Efetivo ou Probatório | Data da posse e dias desde a posse |
+| Uma titulação | Status, função, área e aulas |
+| Uma área | Vínculo, status, função e aulas |
+
+O campo Substituto em branco quer dizer que ninguém está ligado àquele titular. O alto da lista resume quantos têm e quantos não têm.
 
 ## De onde vem cada número
 
@@ -42,7 +51,9 @@ O total de aulas segue a planilha e soma o AR de todos, mesmo de quem não está
 
 ## Como funciona
 
-`dados_do_dashboard()`, em `app/dashboard.php`, lê os docentes em uma só consulta e soma no PHP. Com uma consulta por quadro, uma alteração feita no meio deixaria os totais diferentes entre si.
+`listas_do_dashboard()`, em `app/dashboard.php`, faz uma só consulta e separa os docentes em listas. O número na tela é o tamanho da lista, ou a soma das aulas dela. A página de conferência, `dashboard-lista.php`, mostra a mesma lista. Como número e nomes têm a mesma origem, não podem divergir. É o princípio da fonte única da verdade.
+
+A lista pedida no endereço precisa ser uma das que essa função criou. Qualquer outro valor responde 404 e nunca chega ao SQL.
 
 As barras são SVG gerado no servidor, sem biblioteca de gráficos nem JavaScript. O número fica sempre escrito ao lado da barra.
 
