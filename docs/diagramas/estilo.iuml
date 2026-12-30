@@ -1,0 +1,48 @@
+' Aparência comum a todos os diagramas. Para mudar um, edite o .puml e gere o .svg de novo:
+' sh gerar.sh plantuml.jar
+skinparam defaultFontName Liberation Sans
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #14663C
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #C9A227
+skinparam roundCorner 8
+skinparam class {
+  BackgroundColor #F0F5F2
+  HeaderBackgroundColor #DFEAE3
+  BorderColor #14663C
+}
+skinparam state {
+  BackgroundColor #F0F5F2
+  BorderColor #14663C
+}
+skinparam usecase {
+  BackgroundColor #F0F5F2
+  BorderColor #14663C
+}
+skinparam actor {
+  BackgroundColor #DFEAE3
+  BorderColor #14663C
+}
+skinparam node {
+  BackgroundColor #F0F5F2
+  BorderColor #14663C
+}
+skinparam database {
+  BackgroundColor #DFEAE3
+  BorderColor #14663C
+}
+skinparam artifact {
+  BackgroundColor #FFFFFF
+  BorderColor #14663C
+}
+skinparam rectangle {
+  BorderColor #8A988F
+}
+skinparam sequence {
+  ParticipantBackgroundColor #DFEAE3
+  ParticipantBorderColor #14663C
+  LifeLineBorderColor #8A988F
+  GroupBackgroundColor #F0F5F2
+}

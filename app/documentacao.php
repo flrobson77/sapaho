@@ -18,9 +18,20 @@ function listar_textos(string $pasta): array
     return $textos;
 }
 
+/** Caminho do diagrama em docs/diagramas/, ou null. O nome precisa estar na pasta: nunca vira caminho. */
+function arquivo_do_diagrama(string $nome): ?string
+{
+    foreach (glob(__DIR__ . '/../docs/diagramas/*.svg') ?: [] as $arquivo) {
+        if (basename($arquivo, '.svg') === $nome) {
+            return $arquivo;
+        }
+    }
+    return null;
+}
+
 /**
  * Converte o Markdown usado em docs/: títulos, parágrafos, listas, tabelas, blocos de código,
- * negrito, código e links. O texto é escapado antes, então HTML no arquivo aparece como texto.
+ * diagramas, negrito, código e links. O texto é escapado antes, então HTML no arquivo aparece como texto.
  */
 function markdown(string $texto): string
 {
@@ -41,6 +52,13 @@ function markdown(string $texto): string
         } elseif (preg_match('/^(#{2,4}) +(.+)$/', $linha, $achou)) {
             $nivel = strlen($achou[1]);
             $html .= "<h$nivel>" . markdown_linha($achou[2]) . "</h$nivel>\n";
+            $i++;
+        } elseif (preg_match('/^!\[([^\]]+)\]\(\.\.\/diagramas\/([a-z-]+)\.svg\)$/', $linha, $achou)) {
+            // O endereço ../diagramas/ faz o mesmo arquivo mostrar a imagem também no GitHub
+            $legenda = e($achou[1]);
+            $endereco = "diagrama.php?nome=$achou[2]";
+            $html .= "<figure class=\"diagrama\"><a href=\"$endereco\"><img src=\"$endereco\" alt=\"$legenda\"></a>"
+                . "<figcaption>$legenda. <a href=\"$endereco\">Abrir em tamanho real</a></figcaption></figure>\n";
             $i++;
         } elseif (str_starts_with($linha, '|')) {
             $html .= '<div class="tabela"><table>';
@@ -68,7 +86,7 @@ function markdown(string $texto): string
             $paragrafo = [];
             do {
                 $paragrafo[] = trim($linhas[$i++]);
-            } while ($i < $total && trim($linhas[$i]) !== '' && !preg_match('/^(#{2,4} |\||```|- |\d+\. )/', $linhas[$i]));
+            } while ($i < $total && trim($linhas[$i]) !== '' && !preg_match('/^(#{2,4} |\||```|- |\d+\. |!\[)/', $linhas[$i]));
             $html .= '<p>' . markdown_linha(implode(' ', $paragrafo)) . "</p>\n";
         }
     }

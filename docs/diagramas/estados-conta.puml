@@ -1,0 +1,20 @@
+@startuml
+!include estilo.iuml
+hide empty description
+state "Sem conta" as n : cadastro sem acesso
+state "Aguardando senha" as p : senha_hash é NULL
+state "Ativa" as a : entra com e-mail e senha
+state "Desativada" as d : ativo = 0
+state volta <<choice>>
+[*] --> n : docente incluído sem acesso
+[*] --> p : incluído com código por e-mail
+[*] --> a : incluído com senha informada
+n --> p : dar acesso
+p --> a : criar a senha com o código
+a --> a : trocar a senha / encerra as\noutras sessões
+p --> d : retirar acesso ou excluir
+a --> d : retirar acesso ou excluir
+d --> volta : dar acesso
+volta --> a : [já tinha senha]
+volta --> p : [nunca criou senha]
+@enduml

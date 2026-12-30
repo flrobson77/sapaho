@@ -1,0 +1,22 @@
+@startuml
+!include estilo.iuml
+hide empty description
+state "Na lista" as lista {
+  state "Ativo" as at
+  state "Afastado" as af : Institucional, Capacitação,\nSaúde ou Direção
+  [*] --> at
+  [*] --> af
+  at --> af : gestão muda o status
+  af --> at : gestão muda o status
+  --
+  state "Probatório" as pr
+  state "Efetivo" as ef
+  [*] --> pr : posse
+  pr --> ef : mais de 1096 dias da posse
+}
+state "Excluído" as ex : fora da lista e do dashboard,\ncom o histórico preservado
+[*] --> lista : inclusão
+lista --> ex : excluir / encerra o acesso e retira os perfis
+ex --> lista : restaurar / o acesso não volta sozinho
+note bottom of ex : Não há estado final:\na linha nunca é apagada do banco
+@enduml

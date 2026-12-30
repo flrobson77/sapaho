@@ -1,0 +1,85 @@
+@startuml
+!include estilo.iuml
+hide circle
+hide attributes
+skinparam packageBorderColor #8A988F
+skinparam nodesep 40
+skinparam ranksep 55
+
+class "docentes" as doc <<utility>> {
+  listar_docentes()
+  buscar_docente(id)
+  problemas_do_docente(dados)
+  gravar_docente(id, dados, versao, autor, conta)
+}
+class "substitutos" as sub <<utility>> {
+  titulares_disponiveis(docenteId, titularAtual, comTeste)
+  problema_do_titular(titularId, docenteId, teste)
+  substituto_de(titularId)
+  listar_substitutos()
+}
+class "exclusao" as exc <<utility>> {
+  excluir_docente(docenteId, autor)
+  restaurar_docente(docenteId, autor)
+}
+class "perfis" as per <<utility>> {
+  criar_conta(docenteId, senhaHash, autorId)
+  buscar_acesso(docenteId)
+  gravar_acesso(docenteId, novo, versao, autor)
+}
+class "historico" as his <<utility>> {
+  registrar_alteracao(docenteId, autorId, acao, ...)
+  buscar_alteracoes(docenteId, limite, comTeste)
+}
+class "acesso" as ace <<utility>> {
+  autenticar(email, senha, ip)
+  criar_codigo(email)
+  conferir_codigo(id, codigo)
+  gravar_senha(usuarioId, senha)
+}
+class "email" as ema <<utility>> {
+  enviar_codigo(usuario, codigo)
+  encerrar_resposta()
+}
+class "sessao" as ses <<utility>> {
+  entrar(usuario)
+  sair()
+  exigir_login(perfis)
+  tem_perfil(usuario, perfis)
+}
+class "dashboard" as das <<utility>> {
+  listas_do_dashboard()
+  somar_aulas(lista)
+}
+class "documentacao" as dcm <<utility>> {
+  listar_textos(pasta)
+  markdown(texto)
+}
+class "bd" as bd <<utility>> {
+  bd() : PDO
+}
+class "pagina" as pag <<utility>> {
+  topo_interno(titulo, usuario, item)
+  campo_formulario(...)
+  mensagem(texto, tipo)
+  e(texto)
+}
+exc ..> per
+exc ..> sub
+exc ..> his
+doc ..> sub
+doc <..> his
+doc ..> ace
+per <..> his
+doc <..> per
+per ..> ses
+doc ..> ses
+ema ..> ace
+das -[hidden]- dcm
+bd -[hidden]- pag
+note as geral
+  Quase todos os módulos usam **bd** (conexão),
+  **pagina** (HTML) e **config** (configuração).
+  As setas de e para esses três foram omitidas.
+end note
+@enduml

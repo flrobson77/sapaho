@@ -1,0 +1,19 @@
+@startuml
+!include estilo.iuml
+hide empty description
+state "Pendente" as p : até 5 tentativas
+state "Usado" as u
+state "Vencido" as v
+state "Esgotado" as e
+state "Cancelado" as c
+[*] --> p : pedir código [até 3 por hora e 10 por dia]
+p --> p : código errado / conta a tentativa
+p --> u : código certo
+p --> v : passaram 15 minutos
+p --> e : 5 tentativas erradas
+p --> c : senha gravada ou e-mail alterado
+u --> [*]
+v --> [*]
+e --> [*]
+c --> [*]
+@enduml

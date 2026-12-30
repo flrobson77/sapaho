@@ -1,0 +1,87 @@
+@startuml
+!include estilo.iuml
+hide circle
+hide methods
+skinparam nodesep 70
+skinparam ranksep 60
+
+entity "docentes" as d {
+  * **id** : INT <<PK>>
+  --
+  * nome : VARCHAR(120)
+  * nome_guerra : VARCHAR(60) <<UQ>>
+  * email : VARCHAR(120) <<UQ>>
+  * vinculo : ENUM(Efetivo, Substituto)
+  * data_posse : DATE
+  * cargo : VARCHAR(60)
+  funcao : VARCHAR(40)
+  * status : ENUM(Ativo, Institucional, Capacitação, Saúde, Direção)
+  * titulacao : ENUM(Graduação, Especialista, Mestrado, Doutorado)
+  * area_conhecimento : VARCHAR(60)
+  * concurso : VARCHAR(60)
+  * tipo_aula : VARCHAR(10)
+  * regime : ENUM(20h, 40h, RDE)
+  * la : TINYINT
+  * ia : TINYINT
+  /ar : TINYINT <<gerada: la - ia>>
+  * atuando : TINYINT(1)
+  * dispensado_pit : TINYINT(1)
+  observacao : VARCHAR(255)
+  * criado_em : TIMESTAMP
+  * atualizado_em : TIMESTAMP
+  excluido_em : DATETIME
+  titular_id : INT <<FK>>
+  * teste : TINYINT(1)
+}
+entity "usuarios" as u {
+  * **docente_id** : INT <<PK, FK>>
+  --
+  senha_hash : VARCHAR(255)
+  * ativo : TINYINT(1)
+  ultimo_acesso : DATETIME
+  * criado_em : TIMESTAMP
+}
+entity "usuario_perfis" as p {
+  * **docente_id** : INT <<PK, FK>>
+  {field} * **perfil** : ENUM(Coordenador, Diretor, Administrador, Desenvolvedor) <<PK>>
+}
+entity "codigos_acesso" as c {
+  * **id** : INT <<PK>>
+  --
+  * docente_id : INT <<FK>>
+  * codigo_hash : VARCHAR(255)
+  * tentativas : TINYINT
+  * criado_em : DATETIME
+  * expira_em : DATETIME
+  usado_em : DATETIME
+}
+entity "alteracoes_docente" as a {
+  * **id** : INT <<PK>>
+  --
+  * docente_id : INT <<FK>>
+  * autor_id : INT <<FK>>
+  * acao : ENUM(Inclusão, Alteração, Exclusão, Restauração)
+  * criado_em : DATETIME
+}
+entity "alteracao_campos" as ac {
+  * **alteracao_id** : INT <<PK, FK>>
+  * **campo** : VARCHAR(40) <<PK>>
+  --
+  anterior : VARCHAR(255)
+  novo : VARCHAR(255)
+}
+entity "tentativas_login" as t {
+  * **id** : INT <<PK>>
+  --
+  * email : VARCHAR(120)
+  * ip : VARCHAR(45)
+  * criado_em : DATETIME
+}
+d ||--o| u : docente_id
+d |o--o{ d : titular_id
+u ||--o{ p : docente_id
+u ||--o{ c : docente_id
+d ||--o{ a : docente_id
+d ||--o{ a : autor_id
+a ||--o{ ac : alteracao_id
+@enduml

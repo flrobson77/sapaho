@@ -1,0 +1,25 @@
+@startuml
+!include estilo.iuml
+left to right direction
+node "Computador ou celular" as cli {
+  artifact "Navegador\nHTML, CSS e JavaScript" as nav
+}
+node "Hospedagem compartilhada (cPanel)" as hos {
+  node "Servidor web LiteSpeed" as web {
+    artifact "public/\n(única pasta servida)" as pub
+    artifact "app/, config/, docs/, banco/\n(sem endereço na internet)" as app
+  }
+  database "MySQL ou MariaDB\nbase do SAPAHO" as bd
+  node "Servidor de e-mail" as mail
+}
+node "GitHub" as git {
+  artifact "Repositório sapaho" as rep
+}
+node "E-mail institucional" as inst
+nav --> pub : HTTPS
+pub --> app : require
+app --> bd : PDO
+app --> mail : mail()
+mail --> inst : SMTP
+hos ..> rep : git pull
+@enduml

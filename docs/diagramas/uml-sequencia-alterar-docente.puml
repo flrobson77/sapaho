@@ -1,0 +1,35 @@
+@startuml
+!include estilo.iuml
+actor Gestão as p
+participant "docente-editar.php" as pg
+participant "sessao" as s
+participant "docentes" as d
+participant "substitutos" as t
+participant "historico" as h
+database "Banco" as b
+p -> pg : abre o formulário
+pg -> s : exigir_login(PERFIS_GESTAO)
+pg -> d : versao_docente(docente)
+pg --> p : formulário com a versão da ficha
+p -> pg : salva
+pg -> d : problemas_do_docente(dados)
+pg -> d : gravar_docente(id, dados, versao, autor)
+group transação
+  d -> b : SELECT ... FOR UPDATE (trava a ficha)
+  alt a versão mudou
+    d -> b : ROLLBACK
+    d --> pg : "Outra pessoa alterou esta ficha"
+  else a versão é a mesma
+    opt titular novo
+      d -> t : problema_do_titular(titular, id, teste)
+      t -> b : trava o titular e confere as regras
+    end
+    d -> b : UPDATE docentes
+    d -> h : registrar_alteracao(...)
+    h -> b : INSERT com o valor de antes e o de depois
+    d -> b : COMMIT
+    d --> pg : id
+  end
+end
+pg --> p : ficha atualizada, ou o erro no formulário
+@enduml
