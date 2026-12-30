@@ -4,30 +4,47 @@ declare(strict_types=1);
 
 require __DIR__ . '/../app/inicio.php';
 
-// Página provisória: confirma a instalação. Será trocada pela tela de login.
-try {
-    bd()->query('SELECT 1 FROM docentes LIMIT 1');
-    $mensagem = 'Sistema instalado e conectado ao banco de dados.';
-} catch (Throwable $erro) {
-    error_log('SAPAHO: ' . $erro->getMessage());
-    http_response_code(503);
-    $mensagem = 'Sistema instalado, mas ainda sem acesso à tabela de docentes. O motivo está no log de erros.';
+if (usuario_atual() !== null) {
+    redirecionar('painel.php');
 }
+
+$email = '';
+$erro = null;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $email = trim(campo('email'));
+
+    if (!csrf_valido()) {
+        $erro = 'A página ficou aberta por muito tempo. Digite a senha de novo.';
+    } else {
+        $usuario = autenticar($email, campo('senha'), $_SERVER['REMOTE_ADDR']);
+        if (is_array($usuario)) {
+            entrar($usuario);
+            redirecionar('painel.php');
+        }
+        // A mesma mensagem para e-mail sem acesso e senha errada: não revela quem tem conta
+        $erro = $usuario === false
+            ? 'Foram muitas tentativas. Aguarde ' . JANELA_MINUTOS . ' minutos e tente de novo.'
+            : 'E-mail ou senha não conferem.';
+    }
+}
+
+topo('Entrar');
 ?>
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="noindex">
-    <title>SAPAHO</title>
-    <link rel="stylesheet" href="assets/css/estilo.css">
-</head>
-<body>
-    <main>
-        <h1>SAPAHO</h1>
-        <p>Atribuição de aulas e horários do IFSP Campus Guarulhos</p>
-        <p><?= e($mensagem) ?></p>
-    </main>
-</body>
-</html>
+        <h1>Entrar</h1>
+        <?php mensagem($erro); ?>
+        <form method="post">
+            <?= campo_csrf() ?>
+            <label for="email">E-mail institucional</label>
+            <input type="email" id="email" name="email" value="<?= e($email) ?>" maxlength="120"
+                   autocomplete="username" placeholder="nome@ifsp.edu.br" required <?= $email === '' ? 'autofocus' : '' ?>>
+
+            <label for="senha">Senha</label>
+            <input type="password" id="senha" name="senha" autocomplete="current-password" required
+                   <?= $email !== '' ? 'autofocus' : '' ?>>
+
+            <button type="submit">Entrar</button>
+        </form>
+        <p class="apoio"><a href="primeiro-acesso.php">Primeiro acesso ou esqueci a senha</a></p>
+<?php
+rodape();

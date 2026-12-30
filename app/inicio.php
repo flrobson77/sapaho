@@ -11,10 +11,27 @@ ini_set('log_errors', '1');
 date_default_timezone_set('America/Sao_Paulo');
 mb_internal_encoding('UTF-8');
 
+require __DIR__ . '/config.php';
 require __DIR__ . '/bd.php';
+require __DIR__ . '/pagina.php';
+require __DIR__ . '/sessao.php';
+require __DIR__ . '/acesso.php';
+require __DIR__ . '/email.php';
 
-/** Escapa um texto para o HTML. Use em todo valor que vier do banco ou do usuário. */
-function e(?string $texto): string
-{
-    return htmlspecialchars((string) $texto, ENT_QUOTES, 'UTF-8');
-}
+set_exception_handler(function (Throwable $erro): void {
+    error_log('SAPAHO: ' . $erro->getMessage() . ' em ' . $erro->getFile() . ':' . $erro->getLine());
+    // Depois que a resposta já saiu (envio de e-mail), só resta o log
+    if (!headers_sent()) {
+        http_response_code(503);
+        topo('Sistema indisponível');
+        echo '<h1>Sistema indisponível</h1><p>Tente de novo em alguns minutos. Se continuar, avise a equipe do SAPAHO.</p>';
+        rodape();
+    }
+});
+
+// Só aceita CSS, JavaScript e imagens do próprio site, e não deixa outro site exibir o SAPAHO em um quadro
+header("Content-Security-Policy: default-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: same-origin');
+
+iniciar_sessao();

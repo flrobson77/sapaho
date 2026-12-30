@@ -8,11 +8,7 @@ function bd(): PDO
     static $pdo = null;
 
     if ($pdo === null) {
-        $arquivo = __DIR__ . '/../config/config.php';
-        if (!is_file($arquivo)) {
-            throw new RuntimeException('Falta o config/config.php. Copie o config.exemplo.php e preencha.');
-        }
-        $bd = (require $arquivo)['bd'];
+        $bd = config('bd');
 
         $conexao = new PDO(
             "mysql:host={$bd['servidor']};dbname={$bd['base']};charset=utf8mb4",
