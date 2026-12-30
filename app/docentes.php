@@ -61,7 +61,7 @@ function campos_docente(): array
 function listar_docentes(bool $excluidos = false): array
 {
     return bd()->query(
-        'SELECT id, nome_guerra, funcao, email FROM docentes
+        'SELECT id, nome_guerra, status, funcao, email FROM docentes
           WHERE ' . ($excluidos ? 'excluido_em IS NOT NULL' : "excluido_em IS NULL AND vinculo = 'Efetivo'") . '
           ORDER BY nome_guerra'
     )->fetchAll();

@@ -78,7 +78,7 @@ a { color: var(--verde); }
 .lista ul { margin: 0; padding: 0; list-style: none; }
 .lista li { display: grid; grid-template-columns: 1fr; border-bottom: 1px solid var(--linha); }
 .com-acao li { position: relative; padding-right: 6.5rem; }
-.lista .linha, .lista-cabecalho { display: grid; grid-template-columns: 3fr 2fr 4fr; gap: 1rem; padding: .7rem .75rem; }
+.lista .linha, .lista-cabecalho { display: grid; grid-template-columns: 3fr 2fr 2fr 5fr; gap: 1rem; padding: .7rem .75rem; }
 .lista-cabecalho { border-bottom: 1px solid var(--linha); }
 .lista .linha { color: inherit; text-decoration: none; }
 .lista .linha:hover { background: var(--fundo); }
@@ -199,5 +199,6 @@ button:hover, .botao:hover { background: var(--verde-escuro); }
     .com-menu.menu-aberto .menu { display: block; }
     .lista-cabecalho { display: none; }
     .lista .linha { grid-template-columns: 1fr; gap: 0; }
+    .lista .linha > :empty { display: none; }
     .so-celular { display: inline; font-weight: 400; color: var(--apoio); }
 }
