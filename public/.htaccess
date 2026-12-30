@@ -1,0 +1,8 @@
+Require all granted
+Options -Indexes
+DirectoryIndex index.php
+
+# Arquivos ocultos (.htaccess, .git...) nunca são servidos
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

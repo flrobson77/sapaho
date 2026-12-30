@@ -1,0 +1,15 @@
+# Senha do banco: existe só na hospedagem e na máquina de quem desenvolve
+/config/config.php
+
+# Dados de docentes: nunca entram no repositório
+/banco/*carga*
+*.xlsx
+*.xls
+*.ods
+*.csv
+
+# Logs e arquivos do sistema
+*.log
+error_log
+.DS_Store
+Thumbs.db
