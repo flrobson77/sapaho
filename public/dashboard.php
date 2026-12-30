@@ -63,7 +63,7 @@ topo_interno('Dashboard', $usuario, 'dashboard');
         </div>
 
         <h2 class="secao">Área de atuação e total de aulas</h2>
-        <p>Efetivos e substitutos, pelo tipo de aula do concurso. As aulas são a soma do AR: LA menos IA.</p>
+        <p>Efetivos e substitutos, pela sigla da área de contratação/atuação. As aulas são a soma do AR: LA menos IA.</p>
 <?php if ($dados['aulas_afastados'] > 0): ?>
         <p>O total inclui <?= $dados['aulas_afastados'] ?> aulas de efetivos com status diferente de Ativo
             (<?= $dados['afastados_com_aulas'] ?> <?= $dados['afastados_com_aulas'] === 1 ? 'docente' : 'docentes' ?>).</p>

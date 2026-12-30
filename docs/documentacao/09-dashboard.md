@@ -17,7 +17,7 @@ O item Dashboard, no menu, reproduz o "Relatório dos Docentes" do final da aba 
 
 - **Ativos e substitutos:** efetivos com status Ativo mais os substitutos.
 - **Saldo:** ativos e substitutos, menos o total de efetivos. Zero quer dizer que cada afastado tem alguém no lugar.
-- **Área:** é o tipo de aula do docente, que vem do concurso, como MAT ou INFAR.
+- **Área:** é a sigla da área de contratação/atuação da ficha, que vem do concurso, como MAT ou INFAR. No banco, a coluna é `tipo_aula`.
 - **Aulas:** soma do AR, que é LA menos IA, de efetivos e substitutos.
 
 Nada é digitado nem guardado: a página calcula tudo a partir do cadastro cada vez que é aberta. Docentes excluídos não entram.
