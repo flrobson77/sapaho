@@ -5,7 +5,7 @@ declare(strict_types=1);
 
 const MINUTOS_PARADO = 60;
 
-// Quem consulta, inclui e altera docentes. Quem é só docente, o usuário comum, fica de fora.
+// Quem consulta, inclui e altera qualquer docente. Quem é só docente, o usuário comum, vê a própria ficha.
 const PERFIS_GESTAO = ['Administrador', 'Desenvolvedor', 'Coordenador', 'Diretor'];
 
 function iniciar_sessao(): void
@@ -110,11 +110,21 @@ function exigir_login(string ...$perfis): array
         redirecionar('index.php');
     }
     if ($perfis !== [] && array_intersect($perfis, $usuario['perfis']) === []) {
-        http_response_code(403);
-        topo_interno('Acesso restrito', $usuario);
-        echo '<h1>Acesso restrito</h1><p>Seu perfil não tem acesso a esta página.</p>';
-        rodape();
-        exit;
+        acesso_restrito($usuario);
     }
     return $usuario;
+}
+
+function acesso_restrito(array $usuario): never
+{
+    http_response_code(403);
+    topo_interno('Acesso restrito', $usuario);
+    echo '<h1>Acesso restrito</h1><p>Seu perfil não tem acesso a esta página.</p>';
+    rodape();
+    exit;
+}
+
+function e_gestao(array $usuario): bool
+{
+    return array_intersect(PERFIS_GESTAO, $usuario['perfis']) !== [];
 }

@@ -149,15 +149,16 @@ function versao_docente(array $docente): string
 }
 
 /**
- * Inclui o docente ($id null) ou altera um existente. Devolve ['id' => ...] quando gravou,
+ * Inclui o docente ($id null) ou altera um existente, e registra no histórico. Devolve ['id' => ...] quando gravou,
  * ou ['erros' => [...]]; a chave 'geral' é o erro que não pertence a um campo.
  */
-function gravar_docente(?int $id, array $dados, string $versao): array
+function gravar_docente(?int $id, array $dados, string $versao, int $autorId): array
 {
     $dados = array_map(fn(string $valor): ?string => $valor === '' ? null : $valor, $dados);
     $colunas = array_keys($dados);    // vêm de campos_docente(), nunca do navegador
     $bd = bd();
     $bd->beginTransaction();
+    $atual = null;
 
     try {
         if ($id === null) {
@@ -185,6 +186,10 @@ function gravar_docente(?int $id, array $dados, string $versao): array
                     ->execute([$id]);
             }
         }
+        // Relê o que ficou gravado: o histórico compara banco com banco, não com o texto digitado
+        $consulta = $bd->prepare('SELECT * FROM docentes WHERE id = ?');
+        $consulta->execute([$id]);
+        registrar_alteracao($id, $autorId, $atual, $consulta->fetch());
         $bd->commit();
         return ['id' => $id];
     } catch (PDOException $erro) {
@@ -197,6 +202,20 @@ function gravar_docente(?int $id, array $dados, string $versao): array
             ? ['email' => 'Já existe um docente com este e-mail.']
             : ['nome_guerra' => 'Já existe um docente com este nome de guerra.']];
     }
+}
+
+/** Quem recebe os avisos de dado errado. Sem 'divergencias' na configuração, é o remetente do sistema. */
+function email_divergencias(): string
+{
+    return config('email')['divergencias'] ?? config('email')['remetente'];
+}
+
+/** Link que abre o programa de e-mail da pessoa com a mensagem começada. */
+function link_divergencia(array $docente): string
+{
+    $assunto = "SAPAHO: dado divergente na ficha de {$docente['nome_guerra']}";
+    $texto = "Docente: {$docente['nome']}\r\n\r\nCampo com erro: \r\nInformação correta: \r\n";
+    return 'mailto:' . email_divergencias() . '?subject=' . rawurlencode($assunto) . '&body=' . rawurlencode($texto);
 }
 
 /** Texto de um campo para a ficha: opção por extenso, data no formato brasileiro, traço quando vazio. */

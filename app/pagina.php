@@ -53,11 +53,9 @@ function topo(string $titulo): void
  */
 function itens_do_menu(array $usuario): array
 {
-    $itens = [];
-    if (array_intersect(PERFIS_GESTAO, $usuario['perfis']) !== []) {
-        $itens['docentes'] = ['Docente', 'docentes.php'];
-    }
-    return $itens;
+    return [
+        'docentes' => ['Docente', e_gestao($usuario) ? 'docentes.php' : 'docente.php?id=' . $usuario['id']],
+    ];
 }
 
 /** Abre uma página interna. $item é a chave do menu a destacar. */
@@ -65,27 +63,23 @@ function topo_interno(string $titulo, array $usuario, string $item = ''): void
 {
     $itens = itens_do_menu($usuario);
     $fechado = ($_COOKIE['menu'] ?? '') === 'fechado';
-    $classe = 'interna' . ($itens === [] ? '' : ' com-menu') . ($fechado ? ' menu-fechado' : '');
+    $classe = 'interna com-menu' . ($fechado ? ' menu-fechado' : '');
     cabeca($titulo, $classe, 'assets/js/menu.js');
     ?>
     <header class="barra">
-<?php if ($itens !== []): ?>
         <button type="button" class="sanduiche" aria-label="Menu" aria-controls="menu"
                 aria-expanded="<?= $fechado ? 'false' : 'true' ?>"><span></span></button>
-<?php endif; ?>
         <a class="marca" href="painel.php">SAPAHO</a>
         <form method="post" action="sair.php">
             <?= campo_csrf() ?>
             <button type="submit" class="discreto">Sair</button>
         </form>
     </header>
-<?php if ($itens !== []): ?>
     <nav id="menu" class="menu" aria-label="Principal">
 <?php foreach ($itens as $chave => [$rotulo, $pagina]): ?>
         <a href="<?= e($pagina) ?>"<?= $chave === $item ? ' class="atual"' : '' ?>><?= e($rotulo) ?></a>
 <?php endforeach; ?>
     </nav>
-<?php endif; ?>
     <main>
 <?php
 }

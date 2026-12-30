@@ -6,15 +6,18 @@ require __DIR__ . '/../app/inicio.php';
 
 $usuario = exigir_login();
 
+// Cada docente vê o que mudou na própria ficha; os perfis de gestão, o que mudou em todas
+$gestao = e_gestao($usuario);
+$alteracoes = buscar_alteracoes($gestao ? null : (int) $usuario['id'], ULTIMAS_ALTERACOES);
+
 topo_interno('Início', $usuario);
 ?>
         <h1>Olá, <?= e($usuario['nome']) ?></h1>
         <p>Você entrou como <strong><?= e($usuario['email']) ?></strong>.</p>
         <p>Perfis: <?= e(implode(', ', $usuario['perfis'])) ?>.</p>
-<?php if (itens_do_menu($usuario) !== []): ?>
-        <p>Use o menu à esquerda ou vá direto para a <a href="docentes.php">lista de docentes</a>.</p>
-<?php else: ?>
-        <p>As páginas de atribuição e horários vão aparecer aqui.</p>
-<?php endif; ?>
+        <section class="ficha">
+            <h2><?= $gestao ? 'Últimas alterações nos docentes' : 'Últimas alterações na sua ficha' ?></h2>
+<?php mostrar_alteracoes($alteracoes, $gestao); ?>
+        </section>
 <?php
 rodape();

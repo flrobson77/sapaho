@@ -90,6 +90,15 @@ a { color: var(--verde); }
 .ficha dt { font-size: .9rem; color: var(--apoio); }
 .ficha dd { margin: 0; overflow-wrap: anywhere; }
 
+.historico { margin: 0; padding: 0; list-style: none; }
+.historico > li { padding: .75rem 0; border-bottom: 1px solid var(--linha); overflow-wrap: anywhere; }
+.historico > li:last-child { border-bottom: 0; }
+.historico p { margin: 0; }
+.historico time { margin-left: .5rem; font-size: .9rem; color: var(--apoio); }
+.historico ul { margin: .35rem 0 0; padding-left: 1.25rem; }
+.historico del { color: var(--apoio); }
+.historico ins { font-weight: 600; text-decoration: none; }
+
 /* Formulários */
 label { display: block; margin: 1.25rem 0 .35rem; font-weight: 600; }
 input, select {
