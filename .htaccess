@@ -1,3 +1,12 @@
-# Nega tudo. Só a pasta public/ volta a liberar o acesso, no .htaccess dela.
-# Protege app/, config/, banco/ e .git/ se o projeto ficar dentro de public_html.
-Require all denied
+# Este arquivo vale também para as subpastas, inclusive public/. Por isso não use
+# "Require all denied" aqui: no Apache, public/ consegue reabrir o acesso, mas não há
+# garantia de que o LiteSpeed da hospedagem faça o mesmo.
+# app/, config/ e banco/ têm cada uma o próprio .htaccess, que nega tudo.
+# Pasta nova na raiz que não seja pública precisa de um igual.
+Options -Indexes
+
+RedirectMatch 404 "/\.git"
+
+<FilesMatch "^(\.|README|LICENSE)">
+    Require all denied
+</FilesMatch>

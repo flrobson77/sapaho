@@ -13,7 +13,8 @@ PHP, MySQL (ou MariaDB), HTML, CSS e JavaScript, sem framework.
 | `banco/` | Scripts do banco, em ordem numérica | Não |
 
 A raiz do site aponta para `public/`, então o resto do projeto não tem endereço na internet.
-Se o projeto ficar dentro de `public_html`, o `.htaccess` da raiz bloqueia as outras pastas.
+Se o projeto ficar dentro de `public_html`, o `.htaccess` de cada pasta interna bloqueia o acesso.
+Uma pasta interna nova precisa de um `.htaccess` igual ao de `app/`.
 
 ## Instalação
 
