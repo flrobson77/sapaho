@@ -5,6 +5,9 @@ declare(strict_types=1);
 
 const MINUTOS_PARADO = 60;
 
+// Quem consulta, inclui e altera docentes. Quem é só docente, o usuário comum, fica de fora.
+const PERFIS_GESTAO = ['Administrador', 'Desenvolvedor', 'Coordenador', 'Diretor'];
+
 function iniciar_sessao(): void
 {
     session_name('sapaho');
@@ -108,7 +111,7 @@ function exigir_login(string ...$perfis): array
     }
     if ($perfis !== [] && array_intersect($perfis, $usuario['perfis']) === []) {
         http_response_code(403);
-        topo('Acesso restrito', false);
+        topo_interno('Acesso restrito', $usuario);
         echo '<h1>Acesso restrito</h1><p>Seu perfil não tem acesso a esta página.</p>';
         rodape();
         exit;

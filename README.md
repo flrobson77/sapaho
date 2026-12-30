@@ -58,6 +58,28 @@ No primeiro acesso, ou quando esquece a senha, a pessoa informa o e-mail, recebe
 Em desenvolvimento, sem servidor de e-mail, aponte `sendmail_path` para um script que grave a
 mensagem em arquivo: `php -d sendmail_path=/caminho/do/script -S localhost:8000 -t public`.
 
+## Docentes
+
+O menu à esquerda e as páginas de docentes são de Administrador, Desenvolvedor, Coordenador e Diretor.
+Os quatro consultam, incluem e alteram. Quem é só docente não vê o menu e recebe "Acesso restrito" (403)
+se digitar o endereço. A lista de perfis é a constante `PERFIS_GESTAO`, em `app/sessao.php`.
+
+| Página | O que faz |
+|---|---|
+| `docentes.php` | Lista nome de guerra, função e e-mail; a linha abre a ficha |
+| `docente.php?id=` | Ficha com todos os dados, só leitura |
+| `docente-editar.php` | Altera, com `?id=`, ou inclui |
+
+| Decisão | Motivo |
+|---|---|
+| Os campos são descritos uma vez, em `app/docentes.php` | Ficha, formulário, validação e SQL não divergem |
+| A ficha abre só para leitura | Evita alteração sem querer |
+| Salvar compara a ficha com a que foi aberta | Se duas pessoas editam ao mesmo tempo, a segunda não apaga o trabalho da primeira |
+| E-mail e nome de guerra repetidos são barrados pela chave única do banco | Consultar antes de gravar deixaria uma brecha entre os dois passos |
+| Trocar o e-mail cancela os códigos de acesso pendentes | Eles foram para o endereço antigo |
+
+Incluir um docente não dá acesso ao sistema: isso continua em "Quem pode entrar".
+
 ## Dados e senhas
 
 O repositório é público. A carga de docentes, planilhas e o `config.php` estão no `.gitignore`

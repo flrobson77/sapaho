@@ -17,6 +17,7 @@ require __DIR__ . '/pagina.php';
 require __DIR__ . '/sessao.php';
 require __DIR__ . '/acesso.php';
 require __DIR__ . '/email.php';
+require __DIR__ . '/docentes.php';
 
 set_exception_handler(function (Throwable $erro): void {
     error_log('SAPAHO: ' . $erro->getMessage() . ' em ' . $erro->getFile() . ':' . $erro->getLine());
