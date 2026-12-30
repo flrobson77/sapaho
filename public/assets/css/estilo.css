@@ -111,6 +111,30 @@ a { color: var(--verde); }
 .historico del { color: var(--apoio); }
 .historico ins { font-weight: 600; text-decoration: none; }
 
+/* Dashboard */
+.numeros { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: 1.5rem 0 .75rem; }
+.numeros dt { color: var(--apoio); }
+.numeros dd { margin: 0; font-size: 2.25rem; font-weight: 700; line-height: 1.2; }
+.quadros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.5rem 3rem; align-items: start; }
+.dados { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.dados caption { padding-bottom: .35rem; font-weight: 600; text-align: left; }
+.dados th, .dados td { padding: .4rem .75rem .4rem 0; text-align: left; border-bottom: 1px solid var(--linha); }
+.dados th[scope=col] { font-size: .9rem; font-weight: 400; color: var(--apoio); }
+.dados th[scope=row] { font-weight: 400; }
+.dados th:first-child { width: 7.5rem; }
+.dados th:nth-child(3) { width: 4.5rem; }
+.areas th:first-child { width: 38%; }
+.dados td { font-variant-numeric: tabular-nums; }
+.dados small { color: var(--apoio); font-size: .9rem; }
+.dados .total th, .dados .total td { font-weight: 700; border-bottom: 0; }
+.dados b { min-width: 2.25rem; font-weight: 600; }
+.medida { display: flex; align-items: center; gap: .5rem; }
+/* Sem width: 0, o SVG ocupa a largura natural dele, de 300px */
+.medida svg { flex: 1; width: 0; height: .75rem; fill: var(--verde); }
+@media (max-width: 40rem) {
+    .areas th:nth-child(3), .areas td:nth-child(3) { display: none; }
+}
+
 /* Documentação e diário */
 .menu a + a { margin-top: .25rem; }
 .texto { max-width: 46rem; overflow-wrap: anywhere; }
