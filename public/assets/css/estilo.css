@@ -91,6 +91,7 @@ a { color: var(--verde); }
 .secao { margin: 2.5rem 0 .5rem; font-size: 1.25rem; color: var(--verde); }
 .titulo + .secao { margin-top: 0; }
 .secao small { margin-left: .25rem; font-size: 1rem; font-weight: 400; color: var(--apoio); }
+.da-area .linha, .da-area .lista-cabecalho { grid-template-columns: 3fr 2fr 2fr 2fr 2fr; }
 .substitutos .linha, .substitutos .lista-cabecalho { grid-template-columns: 3fr 4fr 2fr 4fr 3fr; }
 .alerta { color: var(--erro); }
 .so-celular { display: none; }

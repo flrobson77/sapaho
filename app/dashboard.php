@@ -82,7 +82,7 @@ function dados_do_dashboard(): array
 function docentes_da_area(string $sigla): array
 {
     $consulta = bd()->prepare(
-        'SELECT id, nome_guerra, vinculo, status, ar FROM docentes
+        'SELECT id, nome_guerra, vinculo, status, funcao, ar FROM docentes
           WHERE tipo_aula = ? AND excluido_em IS NULL
           ORDER BY nome_guerra'
     );
