@@ -10,6 +10,7 @@ $docente = docente_da_pagina($usuario, true);
 $id = (int) $docente['id'];
 $excluido = $docente['excluido_em'] !== null;
 $erro = null;
+$substituto = $excluido ? null : substituto_de($id);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // O botão diz o que a pessoa viu: se a situação mudou nesse meio tempo, a função recusa
@@ -38,6 +39,10 @@ topo_interno($titulo, $usuario, 'docentes');
 <?php else: ?>
         <p>A pessoa sai da lista e perde na hora o acesso ao SAPAHO e os perfis. A ficha e o histórico ficam
            guardados em "Docentes excluídos", de onde ela pode ser restaurada.</p>
+<?php if ($substituto !== null): ?>
+        <p><strong><?= e($substituto['nome_guerra']) ?></strong> está no lugar desta pessoa e continua na lista de substitutos,
+           com o aviso de titular excluído, até alguém encerrar o vínculo.</p>
+<?php endif; ?>
 <?php endif; ?>
         <form method="post" class="acoes">
             <?= campo_csrf() ?>

@@ -201,6 +201,12 @@ function gravar_docente(?int $id, array $dados, string $versao, array $autor, ?a
                 return ['erros' => ['geral' => 'Outra pessoa alterou ou excluiu esta ficha enquanto você editava, e nada foi gravado. Abra a ficha de novo para ver os dados atuais.']];
             }
 
+            // Quem tem substituto é titular, e titular é sempre efetivo
+            if ($dados['vinculo'] === 'Substituto' && ($substituto = substituto_de($id)) !== null) {
+                $bd->rollBack();
+                return ['erros' => ['vinculo' => "{$substituto['nome_guerra']} está no lugar deste docente. Encerre antes esse vínculo."]];
+            }
+
             if ($titularMudou($atual) && ($problema = problema_do_titular((int) $dados['titular_id'], $id)) !== null) {
                 $bd->rollBack();
                 return ['erros' => ['titular_id' => $problema]];
@@ -260,6 +266,12 @@ function link_divergencia(array $docente): string
     $assunto = "SAPAHO: dado divergente na ficha de {$docente['nome_guerra']}";
     $texto = "Docente: {$docente['nome']}\r\n\r\nCampo com erro: \r\nInformação correta: \r\n";
     return 'mailto:' . email_divergencias() . '?subject=' . rawurlencode($assunto) . '&body=' . rawurlencode($texto);
+}
+
+/** Dias desde a posse. Antes dela, a conta do banco é negativa. */
+function mostrar_dias(int $dias): string
+{
+    return $dias < 0 ? 'Posse futura' : number_format($dias, 0, ',', '.');
 }
 
 /** Texto de um campo para a ficha: opção por extenso, data no formato brasileiro, traço quando vazio. */
