@@ -11,6 +11,9 @@ const PERFIS_GESTAO = ['Administrador', 'Desenvolvedor', 'Coordenador', 'Diretor
 // Quem vê e altera o perfil de usuário dos outros. O Coordenador altera os dados, não os perfis.
 const PERFIS_ACESSO = ['Administrador', 'Desenvolvedor', 'Diretor'];
 
+// Quem lê a documentação e o diário do sistema
+const PERFIS_DOCUMENTACAO = ['Administrador', 'Desenvolvedor'];
+
 function iniciar_sessao(): void
 {
     session_name('sapaho');

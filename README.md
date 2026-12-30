@@ -11,6 +11,7 @@ PHP, MySQL (ou MariaDB), HTML, CSS e JavaScript, sem framework.
 | `app/` | Código PHP usado pelas páginas | Não |
 | `config/` | Modelo de configuração; o `config.php` com a senha é criado em cada instalação | Não |
 | `banco/` | Scripts do banco, em ordem numérica | Não |
+| `docs/` | Documentação e diário, lidos nas páginas de mesmo nome | Não |
 
 A raiz do site aponta para `public/`, então o resto do projeto não tem endereço na internet.
 Se o projeto ficar dentro de `public_html`, o `.htaccess` de cada pasta interna bloqueia o acesso.
@@ -104,6 +105,12 @@ encerrá-lo.
 O prazo conta da data de início do contrato: períodos de 180 dias (Novo, Segunda, Terceira e Última), como
 na planilha, até o limite de 2 anos (Final). As datas são calculadas na visão `vw_docentes`, não gravadas, e
 supõem que cada renovação foi feita.
+
+## Documentação e diário
+
+Cada implementação nova traz, no mesmo pull request, sua página em `docs/documentacao/` e a anotação do dia em
+`docs/diario/`. Administrador e Desenvolvedor leem os dois pelo menu do sistema. Os arquivos são públicos, como
+todo o repositório: sem nomes, e-mails de docentes ou senhas.
 
 ## Dados e senhas
 

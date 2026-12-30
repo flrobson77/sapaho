@@ -22,6 +22,7 @@ require __DIR__ . '/historico.php';
 require __DIR__ . '/perfis.php';
 require __DIR__ . '/exclusao.php';
 require __DIR__ . '/substitutos.php';
+require __DIR__ . '/documentacao.php';
 
 set_exception_handler(function (Throwable $erro): void {
     error_log('SAPAHO: ' . $erro->getMessage() . ' em ' . $erro->getFile() . ':' . $erro->getLine());
