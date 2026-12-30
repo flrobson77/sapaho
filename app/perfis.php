@@ -5,10 +5,10 @@ declare(strict_types=1);
 
 /** O que cada perfil pode fazer, como aparece no formulário. */
 const DESCRICAO_PERFIS = [
-    'Coordenador'   => 'Consulta, inclui e altera docentes. Não altera perfis.',
-    'Diretor'       => 'Tudo do Coordenador, e altera perfis.',
-    'Administrador' => 'Tudo do Coordenador, e altera perfis.',
-    'Desenvolvedor' => 'Tudo do Coordenador, e altera perfis.',
+    'Coordenador'   => 'Consulta, inclui e altera docentes, e vê o dashboard. Não altera perfis nem exclui.',
+    'Diretor'       => 'Tudo do Coordenador, e também exclui docentes e altera perfis.',
+    'Administrador' => 'Tudo do Diretor, e também lê a documentação e o diário.',
+    'Desenvolvedor' => 'Tudo do Diretor, e também lê a documentação e o diário.',
 ];
 
 /** Campos de acesso, no mesmo formato dos de campos_docente(), para a ficha e o histórico. */

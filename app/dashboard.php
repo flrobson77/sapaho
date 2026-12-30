@@ -57,7 +57,7 @@ function listas_do_dashboard(): array
     $docentes = bd()->query(
         "SELECT v.id, v.nome_guerra, v.vinculo, v.status, v.funcao, v.titulacao, v.tipo_aula, v.ar, v.data_posse, v.dias,
                 IF(v.situacao = 'EFETIVO', 'Efetivo', 'Probatório') AS situacao,
-                t.nome_guerra AS titular,
+                CONCAT(t.nome_guerra, IF(t.excluido_em IS NULL, '', ' (excluído)')) AS titular,
                 (SELECT GROUP_CONCAT(s.nome_guerra ORDER BY s.nome_guerra SEPARATOR ', ')
                    FROM docentes s WHERE s.titular_id = v.id AND s.excluido_em IS NULL) AS substituto
            FROM vw_docentes v LEFT JOIN docentes t ON t.id = v.titular_id

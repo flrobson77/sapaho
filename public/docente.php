@@ -25,7 +25,7 @@ unset($_SESSION['aviso']);
 // Calculados pelo banco: aparecem na ficha, mas não no formulário
 $calculados = [
     'Vida funcional' => [
-        'Dias desde a posse' => $docente['dias'],
+        'Dias desde a posse' => mostrar_dias((int) $docente['dias']),
         'Situação'           => mb_convert_case($docente['situacao'], MB_CASE_TITLE),
     ],
     'Substituição' => [

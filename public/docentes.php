@@ -61,6 +61,7 @@ topo_interno($titulo, $usuario, 'docentes');
                 <li><a class="linha" href="docente.php?id=<?= (int) $docente['id'] ?>">
                     <strong><?= e($docente['nome_guerra']) ?></strong>
                     <span><?php if ($docente['titular'] === null): ?><b class="alerta">Sem titular</b><?php
+                        elseif ((int) $docente['titular_excluido'] === 1): ?><?= e($docente['titular']) ?> <b class="alerta">(excluído)</b><?php
                         elseif ($docente['titular_status'] === 'Ativo'): ?><?= e($docente['titular']) ?> <b class="alerta">(voltou: Ativo)</b><?php
                         else: ?><?= e("{$docente['titular']} ({$docente['titular_status']})") ?><?php endif; ?></span>
                     <span><?= e(mb_convert_case($docente['situacao'], MB_CASE_TITLE)) ?></span>

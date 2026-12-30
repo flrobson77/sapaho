@@ -3,11 +3,11 @@
 
 declare(strict_types=1);
 
-/** Todos os docentes, id => nome de guerra, para mostrar o titular na ficha e no histórico. */
+/** Todos os docentes, id => nome de guerra, com aviso nos excluídos, para mostrar o titular na ficha e no histórico. */
 function nomes_docentes(): array
 {
     static $nomes = null;
-    return $nomes ??= bd()->query('SELECT id, nome_guerra FROM docentes')->fetchAll(PDO::FETCH_KEY_PAIR);
+    return $nomes ??= bd()->query("SELECT id, CONCAT(nome_guerra, IF(excluido_em IS NULL, '', ' (excluído)')) FROM docentes")->fetchAll(PDO::FETCH_KEY_PAIR);
 }
 
 /**
@@ -17,7 +17,7 @@ function nomes_docentes(): array
 function titulares_disponiveis(?int $docenteId, ?int $titularAtual): array
 {
     $consulta = bd()->prepare(
-        "SELECT t.id, CONCAT(t.nome_guerra, ' (', t.status, ')')
+        "SELECT t.id, CONCAT(t.nome_guerra, ' (', IF(t.excluido_em IS NULL, t.status, 'excluído'), ')')
            FROM docentes t
           WHERE t.id = ?
              OR (t.vinculo = 'Efetivo' AND t.status <> 'Ativo' AND t.excluido_em IS NULL
@@ -57,7 +57,7 @@ function listar_substitutos(): array
 {
     return bd()->query(
         "SELECT v.id, v.nome_guerra, v.situacao, COALESCE(v.renovacao, v.limite_contrato) AS prazo, v.limite_contrato,
-                t.nome_guerra AS titular, t.status AS titular_status
+                t.nome_guerra AS titular, t.status AS titular_status, t.excluido_em IS NOT NULL AS titular_excluido
            FROM vw_docentes v LEFT JOIN docentes t ON t.id = v.titular_id
           WHERE v.vinculo = 'Substituto' AND v.excluido_em IS NULL
           ORDER BY prazo, v.nome_guerra"
@@ -72,12 +72,17 @@ function substituto_de(int $titularId): ?array
     return $consulta->fetch() ?: null;
 }
 
-/** Para restaurar um substituto: quem ocupou o lugar dele junto ao mesmo titular, ou null. */
+/**
+ * Para restaurar um substituto: quem ocupou o lugar dele junto ao mesmo titular, ou null. Chame dentro
+ * da transação: a trava no titular é a mesma de problema_do_titular(), e as duas não passam juntas.
+ */
 function substituto_no_lugar_de(int $docenteId): ?string
 {
+    bd()->prepare('SELECT t.id FROM docentes s JOIN docentes t ON t.id = s.titular_id WHERE s.id = ? FOR UPDATE')
+        ->execute([$docenteId]);
     $consulta = bd()->prepare(
         'SELECT o.nome_guerra FROM docentes s JOIN docentes o ON o.titular_id = s.titular_id AND o.id <> s.id
-          WHERE s.id = ? AND o.excluido_em IS NULL LIMIT 1'
+          WHERE s.id = ? AND o.excluido_em IS NULL LIMIT 1 FOR UPDATE'
     );
     $consulta->execute([$docenteId]);
     return $consulta->fetchColumn() ?: null;

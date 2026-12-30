@@ -12,6 +12,8 @@ Quem está no lugar de quem, e até quando.
 
 - É um docente efetivo com status diferente de Ativo.
 - Tem um substituto por vez.
+- Enquanto tem substituto, não pode passar a ter vínculo Substituto.
+- Se for excluído, a página de exclusão avisa antes, e a lista mostra "(excluído)" em vermelho ao lado do nome.
 - Se voltar a Ativo, a lista avisa em vermelho. O vínculo continua até alguém encerrá-lo.
 
 ## Prazo do contrato

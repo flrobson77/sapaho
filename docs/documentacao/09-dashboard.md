@@ -31,7 +31,7 @@ O campo Substituto em branco quer dizer que ninguém está ligado àquele titula
 ## De onde vem cada número
 
 - **Ativos e substitutos:** efetivos com status Ativo mais os substitutos.
-- **Saldo:** ativos e substitutos, menos o total de efetivos. Zero quer dizer que cada afastado tem alguém no lugar.
+- **Saldo:** ativos e substitutos, menos o total de efetivos. Clique nele para ver quem está sem substituto: se um titular voltou a Ativo e o vínculo do substituto continua aberto, o saldo sobe e pode esconder uma falta.
 - **Área:** é a sigla da área de contratação/atuação da ficha, que vem do concurso, como MAT ou INFAR. No banco, a coluna é `tipo_aula`.
 - **Aulas:** soma do AR, que é LA menos IA, de efetivos e substitutos.
 

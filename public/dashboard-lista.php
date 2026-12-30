@@ -18,7 +18,7 @@ $colunas = $lista['colunas'] ?? [];
 
 $mostrar = fn(array $docente, string $coluna): string => match ($coluna) {
     'data_posse' => date('d/m/Y', strtotime($docente['data_posse'])),
-    'dias'       => number_format((int) $docente['dias'], 0, ',', '.'),
+    'dias'       => mostrar_dias((int) $docente['dias']),
     default      => (string) $docente[$coluna],
 };
 
