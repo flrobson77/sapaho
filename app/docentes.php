@@ -36,7 +36,7 @@ function grupos_docente(): array
             'titulacao'         => ['rotulo' => 'Titulação', 'opcoes' => $lista('Graduação', 'Especialista', 'Mestrado', 'Doutorado')],
             'area_conhecimento' => ['rotulo' => 'Área do conhecimento', 'max' => 60, 'sugerir' => true],
             'concurso'          => ['rotulo' => 'Concurso', 'max' => 60, 'sugerir' => true],
-            'tipo_aula'         => ['rotulo' => 'Tipo de aula', 'max' => 10, 'sugerir' => true, 'ajuda' => 'Sigla conforme o concurso, como MAT ou INFAR.'],
+            'tipo_aula'         => ['rotulo' => 'Sigla da área de contratação/atuação', 'max' => 10, 'sugerir' => true, 'ajuda' => 'Como MAT ou INFAR, conforme o concurso.'],
         ],
         'Carga de aulas' => [
             'regime' => ['rotulo' => 'Regime de trabalho', 'opcoes' => $lista('20h', '40h', 'RDE')],

@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-// Nome de cada sigla de tipo de aula. Sigla nova aparece no dashboard mesmo sem estar aqui.
+// Nome de cada sigla de área de contratação/atuação. Sigla nova aparece no dashboard mesmo sem estar aqui.
 const AREAS = [
     'ADM'   => 'Administração',
     'ART'   => 'Artes',

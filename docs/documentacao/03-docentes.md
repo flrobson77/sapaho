@@ -15,6 +15,8 @@ Diretor, Administrador, Desenvolvedor e Coordenador usam essas páginas. O servi
 
 Os campos do docente são descritos uma única vez, em `grupos_docente()`, no arquivo `app/docentes.php`: rótulo, tipo, tamanho, opções e texto de ajuda. A ficha, o formulário, a validação e o SQL usam essa mesma descrição, então não divergem. Um campo novo exige a coluna no banco e uma linha ali.
 
+Como o rótulo é só apresentação, mudar o nome de um campo na tela não altera o banco. Foi o caso de "Tipo de aula", que virou "Sigla da área de contratação/atuação": a coluna continua `tipo_aula`, e o histórico antigo aparece com o nome novo.
+
 Ao salvar:
 
 1. O sistema lê só os campos conhecidos e ignora qualquer outro que venha do navegador.
