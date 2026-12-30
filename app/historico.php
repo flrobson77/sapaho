@@ -7,13 +7,13 @@ const ULTIMAS_ALTERACOES = 10;    // quantas a página inicial mostra
 
 /**
  * Registra a gravação. Chame dentro da mesma transação que mudou o docente: assim ou as duas
- * coisas ficam gravadas, ou nenhuma. $antes é null na inclusão.
+ * coisas ficam gravadas, ou nenhuma. $campos diz o que comparar; $antes é null na inclusão.
  */
-function registrar_alteracao(int $docenteId, int $autorId, ?array $antes, array $depois): void
+function registrar_alteracao(int $docenteId, int $autorId, array $campos, ?array $antes, array $depois): void
 {
     $mudancas = [];
     if ($antes !== null) {
-        foreach (array_keys(campos_docente()) as $campo) {
+        foreach (array_keys($campos) as $campo) {
             if ((string) $antes[$campo] !== (string) $depois[$campo]) {
                 $mudancas[$campo] = [$antes[$campo], $depois[$campo]];
             }
@@ -83,7 +83,7 @@ function mostrar_alteracoes(array $alteracoes, bool $comDocente): void
                     <time datetime="<?= e($alteracao['criado_em']) ?>"><?= e($quando) ?></time></p>
 <?php if ($alteracao['campos'] !== []): ?>
                 <ul>
-<?php foreach (array_intersect_key(campos_docente(), $alteracao['campos']) as $nome => $campo):
+<?php foreach (array_intersect_key(campos_docente() + campos_acesso(), $alteracao['campos']) as $nome => $campo):
     ['anterior' => $anterior, 'novo' => $novo] = $alteracao['campos'][$nome]; ?>
                     <li><?= e($campo['rotulo']) ?>: de <del><?= e(texto_do_historico($campo, $anterior)) ?></del>
                         para <ins><?= e(texto_do_historico($campo, $novo)) ?></ins></li>

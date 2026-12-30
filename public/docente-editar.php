@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         : ['geral' => 'A página ficou aberta por muito tempo. Confira os dados e salve de novo.'];
 
     if ($erros === []) {
-        $resultado = gravar_docente($id, $dados, $versao, (int) $usuario['id']);
+        $resultado = gravar_docente($id, $dados, $versao, $usuario);
         if (isset($resultado['id'])) {
             $_SESSION['aviso'] = $id === null ? 'Docente incluído.' : 'Alterações salvas.';
             redirecionar('docente.php?id=' . $resultado['id']);

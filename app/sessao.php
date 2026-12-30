@@ -8,6 +8,9 @@ const MINUTOS_PARADO = 60;
 // Quem consulta, inclui e altera qualquer docente. Quem é só docente, o usuário comum, vê a própria ficha.
 const PERFIS_GESTAO = ['Administrador', 'Desenvolvedor', 'Coordenador', 'Diretor'];
 
+// Quem vê e altera o perfil de usuário dos outros. O Coordenador altera os dados, não os perfis.
+const PERFIS_ACESSO = ['Administrador', 'Desenvolvedor', 'Diretor'];
+
 function iniciar_sessao(): void
 {
     session_name('sapaho');
@@ -109,7 +112,7 @@ function exigir_login(string ...$perfis): array
     if ($usuario === null) {
         redirecionar('index.php');
     }
-    if ($perfis !== [] && array_intersect($perfis, $usuario['perfis']) === []) {
+    if ($perfis !== [] && !tem_perfil($usuario, $perfis)) {
         acesso_restrito($usuario);
     }
     return $usuario;
@@ -126,5 +129,11 @@ function acesso_restrito(array $usuario): never
 
 function e_gestao(array $usuario): bool
 {
-    return array_intersect(PERFIS_GESTAO, $usuario['perfis']) !== [];
+    return tem_perfil($usuario, PERFIS_GESTAO);
+}
+
+/** Diz se a pessoa tem pelo menos um dos perfis. */
+function tem_perfil(array $usuario, array $perfis): bool
+{
+    return array_intersect($perfis, $usuario['perfis']) !== [];
 }
