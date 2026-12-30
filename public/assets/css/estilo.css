@@ -1,12 +1,102 @@
+:root {
+    --verde: #14663c;
+    --verde-escuro: #0e4d2d;
+    --texto: #1c2b23;
+    --apoio: #55645b;
+    --borda: #8a988f;
+    --erro: #a32020;
+}
+
+* { box-sizing: border-box; }
+
 body {
     margin: 0;
     font-family: system-ui, sans-serif;
     line-height: 1.5;
-    color: #1f2933;
+    color: var(--texto);
+    background: #fff;
 }
 
-main {
-    max-width: 40rem;
-    margin: 0 auto;
-    padding: 2rem 1rem;
+h1 { margin: 0 0 .75rem; font-size: 1.75rem; line-height: 1.2; }
+a { color: var(--verde); }
+.marca { margin: 0; font-weight: 800; letter-spacing: .06em; }
+
+/* Telas de acesso: painel com a grade da semana ao lado do formulário */
+.acesso { display: grid; grid-template-columns: 5fr 7fr; min-height: 100vh; }
+.painel {
+    display: flex;
+    flex-direction: column;
+    padding: 3rem;
+    color: #fff;
+    background: var(--verde);
+}
+.painel .marca { font-size: 2.5rem; line-height: 1.1; }
+.painel .lema { max-width: 22rem; margin: .5rem 0 2rem; }
+.painel img { width: 100%; max-width: 24rem; height: auto; margin-top: auto; }
+.acesso main { align-self: center; width: 100%; max-width: 28rem; margin: 0 auto; padding: 2rem 1.5rem; }
+
+/* Páginas internas */
+.interna main { max-width: 60rem; margin: 0 auto; padding: 1rem 1.5rem 3rem; }
+.barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #d5ddd8;
+}
+.barra .marca { font-size: 1.25rem; color: var(--verde); }
+
+/* Formulários */
+label { display: block; margin: 1.25rem 0 .35rem; font-weight: 600; }
+input {
+    width: 100%;
+    padding: .7rem .8rem;
+    font: inherit;
+    color: inherit;
+    background: #fff;
+    border: 1px solid var(--borda);
+    border-radius: 6px;
+}
+input::placeholder { color: #6b7970; }
+button {
+    padding: .75rem 1.25rem;
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: var(--verde);
+    border: 1px solid var(--verde);
+    border-radius: 6px;
+    cursor: pointer;
+}
+button:hover { background: var(--verde-escuro); }
+.acesso button[type="submit"] { width: 100%; margin-top: 1.75rem; }
+.discreto { padding: .4rem .9rem; color: var(--verde); background: #fff; }
+.discreto:hover { color: #fff; }
+:focus-visible { outline: 3px solid #f2b84b; outline-offset: 2px; }
+
+.codigo { font-size: 1.5rem; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+.campo-senha { position: relative; }
+.campo-senha input { padding-right: 6rem; }
+.mostrar {
+    position: absolute;
+    inset: 1px 1px 1px auto;
+    padding: 0 .8rem;
+    font-size: .9rem;
+    color: var(--verde);
+    background: none;
+    border: 0;
+}
+.mostrar:hover { background: none; text-decoration: underline; }
+
+.mensagem { padding: .7rem .9rem; border: 1px solid currentColor; border-radius: 6px; }
+.erro { color: var(--erro); background: #fdf3f3; }
+.apoio { margin-top: 1.5rem; color: var(--apoio); }
+
+@media (max-width: 48rem) {
+    .acesso { display: block; }
+    .painel { padding: 1.5rem; }
+    .painel .marca { font-size: 1.75rem; }
+    .painel .lema { margin-bottom: 0; }
+    .painel img { display: none; }
 }

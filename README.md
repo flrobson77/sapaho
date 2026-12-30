@@ -20,11 +20,45 @@ Uma pasta interna nova precisa de um `.htaccess` igual ao de `app/`.
 
 1. Crie a base em `utf8mb4_unicode_ci`. Em servidor próprio, use `banco/00_criar_base.sql`;
    em hospedagem compartilhada, crie pelo painel.
-2. Com a base selecionada, execute `banco/01_docentes.sql`.
+2. Com a base selecionada, execute `banco/01_docentes.sql` e `banco/03_usuarios.sql`.
+   O 02 é a carga de docentes, que não fica no repositório.
 3. Copie `config/config.exemplo.php` para `config/config.php` e preencha.
 4. Aponte a raiz do site para `public/` e abra o endereço.
+5. Dê acesso à primeira pessoa, como descrito abaixo.
 
 Para desenvolver, o servidor embutido do PHP basta: `php -S localhost:8000 -t public`.
+
+## Quem pode entrar
+
+Só entra quem está na tabela `usuarios`. Para dar acesso a um docente já cadastrado:
+
+```sql
+INSERT INTO usuarios (docente_id, nome, email, perfil)
+SELECT id, nome, email, 'Equipe' FROM docentes WHERE email = 'nome@ifsp.edu.br';
+```
+
+Para quem não é docente:
+
+```sql
+INSERT INTO usuarios (nome, email, perfil) VALUES ('Nome da Pessoa', 'nome@ifsp.edu.br', 'Equipe');
+```
+
+Para retirar o acesso, `UPDATE usuarios SET ativo = 0 WHERE email = 'nome@ifsp.edu.br';`. Vale na hora,
+mesmo para quem está conectado.
+
+No primeiro acesso, ou quando esquece a senha, a pessoa informa o e-mail, recebe um código de
+6 números e cria a senha. Ninguém da equipe conhece ou define a senha de outra pessoa.
+
+| Decisão | Motivo |
+|---|---|
+| Senha e código guardados só como hash bcrypt | Quem copiar o banco não lê as senhas |
+| Código vale 15 minutos, 5 tentativas e uma sessão; 3 por hora e 10 por dia | Seis números são só um milhão de combinações |
+| 5 falhas de login em 15 minutos bloqueiam aquele e-mail naquele IP | Freia a adivinhação de senhas |
+| As telas não dizem se o e-mail tem acesso | Não entrega a um atacante a lista de contas |
+| Identificador de sessão trocado no login; token CSRF nos formulários | Evita fixação de sessão e envio por outro site |
+
+Em desenvolvimento, sem servidor de e-mail, aponte `sendmail_path` para um script que grave a
+mensagem em arquivo: `php -d sendmail_path=/caminho/do/script -S localhost:8000 -t public`.
 
 ## Dados e senhas
 
