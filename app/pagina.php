@@ -53,9 +53,14 @@ function topo(string $titulo): void
  */
 function itens_do_menu(array $usuario): array
 {
-    return [
+    $itens = [
         'docentes' => ['Docente', e_gestao($usuario) ? 'docentes.php' : 'docente.php?id=' . $usuario['id']],
     ];
+    if (tem_perfil($usuario, PERFIS_DOCUMENTACAO)) {
+        $itens['documentacao'] = ['Documentação', 'documentacao.php'];
+        $itens['diario'] = ['Diário', 'diario.php'];
+    }
+    return $itens;
 }
 
 /** Abre uma página interna. $item é a chave do menu a destacar. */

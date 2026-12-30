@@ -111,6 +111,26 @@ a { color: var(--verde); }
 .historico del { color: var(--apoio); }
 .historico ins { font-weight: 600; text-decoration: none; }
 
+/* Documentação e diário */
+.menu a + a { margin-top: .25rem; }
+.texto { max-width: 46rem; overflow-wrap: anywhere; }
+.texto h2 { margin: 2.25rem 0 .5rem; font-size: 1.3rem; line-height: 1.3; color: var(--verde); }
+.texto h3 { margin: 1.5rem 0 .35rem; font-size: 1.05rem; }
+.texto li { margin: .35rem 0; }
+.texto .resumo { font-size: 1.1rem; color: var(--apoio); }
+.texto code { padding: .1em .3em; font-size: .9em; background: var(--fundo); border-radius: 4px; }
+.texto pre { padding: 1rem; overflow-x: auto; background: var(--fundo); border-radius: 6px; }
+.texto pre code { padding: 0; }
+.tabela { overflow-x: auto; overflow-wrap: normal; }
+.tabela table { width: 100%; border-collapse: collapse; }
+.tabela th, .tabela td { padding: .55rem .75rem .55rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--linha); }
+.assuntos { max-width: 46rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.assuntos li { padding: .9rem 0; border-top: 1px solid var(--linha); }
+.assuntos a { font-size: 1.1rem; font-weight: 600; }
+.assuntos p { margin: .15rem 0 0; color: var(--apoio); }
+.dia { margin-top: 2rem; padding-top: .5rem; border-top: 1px solid var(--linha); }
+.dia .data { margin-top: 1rem; font-size: 1.5rem; }
+
 /* Formulários */
 label { display: block; margin: 1.25rem 0 .35rem; font-weight: 600; }
 input, select {
