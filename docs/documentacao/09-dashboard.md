@@ -13,6 +13,12 @@ O item Dashboard, no menu, reproduz o "Relatório dos Docentes" do final da aba 
 | Titulação | Efetivos e substitutos por titulação, e a parcela com mestrado ou doutorado |
 | Área de atuação | Docentes e aulas de cada área do concurso, da que tem mais aulas para a que tem menos |
 
+## Docentes de cada área
+
+Um clique na área abre a lista dos docentes dela, com vínculo, status e aulas de cada um, e o total no alto. A linha abre a ficha. A lista usa a mesma regra do dashboard, então a quantidade e a soma das aulas são iguais às da tabela. É onde conferir de quem são as aulas de uma área.
+
+A sigla vai no endereço (`dashboard-area.php?sigla=MAT`), e assim a lista pode ser guardada nos favoritos. Ela chega à consulta como parâmetro do prepared statement, nunca como parte do SQL.
+
 ## De onde vem cada número
 
 - **Ativos e substitutos:** efetivos com status Ativo mais os substitutos.
