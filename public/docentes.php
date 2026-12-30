@@ -9,6 +9,7 @@ $excluidos = ($_GET['excluidos'] ?? '') === '1';
 $usuario = exigir_login(...($excluidos ? PERFIS_ACESSO : PERFIS_GESTAO));
 $podeExcluir = tem_perfil($usuario, PERFIS_ACESSO);
 $docentes = listar_docentes($excluidos);
+$substitutos = $excluidos ? [] : listar_substitutos();
 
 $aviso = $_SESSION['aviso'] ?? null;
 unset($_SESSION['aviso']);
@@ -21,11 +22,14 @@ topo_interno($titulo, $usuario, 'docentes');
 <?php endif; ?>
         <?php mensagem($aviso, 'certo'); ?>
         <div class="titulo">
-            <h1><?= e($titulo) ?> <small><?= count($docentes) ?></small></h1>
+            <h1><?= e($titulo) ?> <small><?= count($docentes) + count($substitutos) ?></small></h1>
 <?php if (!$excluidos): ?>
             <a class="botao" href="docente-editar.php">Incluir docente</a>
 <?php endif; ?>
         </div>
+<?php if ($substitutos !== []): ?>
+        <h2 class="secao">Efetivos <small><?= count($docentes) ?></small></h2>
+<?php endif; ?>
 <?php if ($docentes === []): ?>
         <p><?= $excluidos ? 'Nenhum docente excluído.' : 'Nenhum docente cadastrado.' ?></p>
 <?php else: ?>
@@ -41,6 +45,30 @@ topo_interno($titulo, $usuario, 'docentes');
 <?php if ($podeExcluir && (int) $docente['id'] !== (int) $usuario['id']): ?>
                 <a class="acao" href="docente-exclusao.php?id=<?= (int) $docente['id'] ?>"
                    aria-label="<?= $excluidos ? 'Restaurar' : 'Excluir' ?> <?= e($docente['nome_guerra']) ?>"><?= $excluidos ? 'Restaurar' : 'Excluir' ?></a>
+<?php endif; ?>
+                </li>
+<?php endforeach; ?>
+            </ul>
+        </div>
+<?php endif; ?>
+<?php if ($substitutos !== []): ?>
+        <h2 class="secao">Substitutos <small><?= count($substitutos) ?></small></h2>
+        <div class="lista substitutos<?= $podeExcluir ? ' com-acao' : '' ?>">
+            <div class="lista-cabecalho" aria-hidden="true"><span>Nome de guerra</span><span>Titular</span><span>Situação</span><span>Próximo prazo</span><span>Limite de 2 anos</span></div>
+            <ul>
+<?php foreach ($substitutos as $docente): ?>
+                <li><a class="linha" href="docente.php?id=<?= (int) $docente['id'] ?>">
+                    <strong><?= e($docente['nome_guerra']) ?></strong>
+                    <span><?php if ($docente['titular'] === null): ?><b class="alerta">Sem titular</b><?php
+                        elseif ($docente['titular_status'] === 'Ativo'): ?><?= e($docente['titular']) ?> <b class="alerta">(voltou: Ativo)</b><?php
+                        else: ?><?= e("{$docente['titular']} ({$docente['titular_status']})") ?><?php endif; ?></span>
+                    <span><?= e(mb_convert_case($docente['situacao'], MB_CASE_TITLE)) ?></span>
+                    <span><b class="so-celular">Próximo prazo:</b> <?= e(mostrar_prazo($docente['prazo'])) ?></span>
+                    <span><b class="so-celular">Limite:</b> <?= e(date('d/m/Y', strtotime($docente['limite_contrato']))) ?></span>
+                </a>
+<?php if ($podeExcluir && (int) $docente['id'] !== (int) $usuario['id']): ?>
+                <a class="acao" href="docente-exclusao.php?id=<?= (int) $docente['id'] ?>"
+                   aria-label="Excluir <?= e($docente['nome_guerra']) ?>">Excluir</a>
 <?php endif; ?>
                 </li>
 <?php endforeach; ?>

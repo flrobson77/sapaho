@@ -88,6 +88,13 @@ a { color: var(--verde); }
 .lista-cabecalho { font-size: .9rem; color: var(--apoio); }
 .com-acao .lista-cabecalho { padding-right: 7.25rem; }
 
+.secao { margin: 2.5rem 0 .5rem; font-size: 1.25rem; color: var(--verde); }
+.titulo + .secao { margin-top: 0; }
+.secao small { margin-left: .25rem; font-size: 1rem; font-weight: 400; color: var(--apoio); }
+.substitutos .linha, .substitutos .lista-cabecalho { grid-template-columns: 3fr 4fr 2fr 4fr 3fr; }
+.alerta { color: var(--erro); }
+.so-celular { display: none; }
+
 /* Ficha */
 .ficha { padding: 1.25rem 0; border-top: 1px solid var(--linha); }
 .ficha h2, legend { margin: 0 0 1rem; padding: 0; font-size: 1.15rem; font-weight: 700; color: var(--verde); }
@@ -153,6 +160,7 @@ button:hover, .botao:hover { background: var(--verde-escuro); }
 .formulario .opcao input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--verde); }
 .formulario .opcao small { grid-column: 2; font-size: .9rem; font-weight: 400; color: var(--apoio); }
 .formulario .uma-coluna { display: block; }
+.formulario:has(#vinculo [value="Efetivo"]:checked) .so-substituto { display: none; }
 .senha-manual { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.25rem 2rem; padding: .75rem 0 0 2rem; }
 .primeiro-acesso:has([value="codigo"]:checked) .senha-manual { display: none; }
 .ajuda, .erro-campo { margin: .35rem 0 0; font-size: .9rem; color: var(--apoio); }
@@ -191,4 +199,5 @@ button:hover, .botao:hover { background: var(--verde-escuro); }
     .com-menu.menu-aberto .menu { display: block; }
     .lista-cabecalho { display: none; }
     .lista .linha { grid-template-columns: 1fr; gap: 0; }
+    .so-celular { display: inline; font-weight: 400; color: var(--apoio); }
 }

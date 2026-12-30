@@ -21,7 +21,7 @@ Uma pasta interna nova precisa de um `.htaccess` igual ao de `app/`.
 1. Crie a base em `utf8mb4_unicode_ci`. Em servidor próprio, use `banco/00_criar_base.sql`;
    em hospedagem compartilhada, crie pelo painel.
 2. Com a base selecionada, execute `banco/01_docentes.sql`, `banco/03_usuarios.sql`,
-   `banco/04_historico.sql` e `banco/05_exclusao.sql`.
+   `banco/04_historico.sql`, `banco/05_exclusao.sql` e `banco/06_substitutos.sql`.
    O 02 é a carga de docentes, que não fica no repositório.
 3. Copie `config/config.exemplo.php` para `config/config.php` e preencha.
 4. Aponte a raiz do site para `public/` e abra o endereço.
@@ -94,6 +94,16 @@ e de depois. O que for alterado direto no banco, pelo phpMyAdmin, não entra no 
 Ao incluir um docente, Diretor, Administrador e Desenvolvedor escolhem o primeiro acesso: código por
 e-mail, pedido pela própria pessoa, ou uma senha informada na hora. O histórico guarda qual foi e quem
 incluiu, nunca a senha. Quando o Coordenador inclui, o docente fica sem acesso até "Alterar perfil".
+
+### Substitutos
+
+O substituto fica no lugar de um titular afastado, ou seja, um efetivo com status diferente de Ativo. Cada
+titular tem um substituto por vez. Se o titular volta a Ativo, a lista avisa e o vínculo continua até alguém
+encerrá-lo.
+
+O prazo conta da data de início do contrato: períodos de 180 dias (Novo, Segunda, Terceira e Última), como
+na planilha, até o limite de 2 anos (Final). As datas são calculadas na visão `vw_docentes`, não gravadas, e
+supõem que cada renovação foi feita.
 
 ## Dados e senhas
 
