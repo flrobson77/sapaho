@@ -34,12 +34,13 @@ topo_interno($titulo, $usuario, 'docentes');
         <p><?= $excluidos ? 'Nenhum docente excluído.' : 'Nenhum docente cadastrado.' ?></p>
 <?php else: ?>
         <div class="lista<?= $podeExcluir ? ' com-acao' : '' ?>">
-            <div class="lista-cabecalho" aria-hidden="true"><span>Nome de guerra</span><span>Função</span><span>E-mail</span></div>
+            <div class="lista-cabecalho" aria-hidden="true"><span>Nome de guerra</span><span>Status</span><span>Função</span><span>E-mail</span></div>
             <ul>
 <?php foreach ($docentes as $docente): ?>
                 <li><a class="linha" href="docente.php?id=<?= (int) $docente['id'] ?>">
                     <strong><?= e($docente['nome_guerra']) ?></strong>
-                    <span><?= e($docente['funcao'] ?? 'Sem função') ?></span>
+                    <span><?= e($docente['status']) ?></span>
+                    <span><?= e($docente['funcao']) ?></span>
                     <span><?= e($docente['email']) ?></span>
                 </a>
 <?php if ($podeExcluir && (int) $docente['id'] !== (int) $usuario['id']): ?>

@@ -73,7 +73,7 @@ e de depois. O que for alterado direto no banco, pelo phpMyAdmin, não entra no 
 
 | Página | O que faz |
 |---|---|
-| `docentes.php` | Lista nome de guerra, função e e-mail; a linha abre a ficha |
+| `docentes.php` | Lista nome de guerra, status, função e e-mail; a linha abre a ficha |
 | `docente.php?id=` | Ficha com todos os dados, só leitura |
 | `docente-editar.php` | Altera, com `?id=`, ou inclui |
 | `docente-exclusao.php?id=` | Exclui ou restaura; só Diretor, Administrador e Desenvolvedor |
