@@ -15,7 +15,7 @@ O item Dashboard, no menu, reproduz o "Relatório dos Docentes" do final da aba 
 
 ## Docentes de cada área
 
-Um clique na área abre a lista dos docentes dela, com vínculo, status e aulas de cada um, e o total no alto. A linha abre a ficha. A lista usa a mesma regra do dashboard, então a quantidade e a soma das aulas são iguais às da tabela. É onde conferir de quem são as aulas de uma área.
+Um clique na área abre a lista dos docentes dela, com vínculo, status, função e aulas de cada um, e o total no alto. A linha abre a ficha. A lista usa a mesma regra do dashboard, então a quantidade e a soma das aulas são iguais às da tabela. É onde conferir de quem são as aulas de uma área.
 
 A sigla vai no endereço (`dashboard-area.php?sigla=MAT`), e assim a lista pode ser guardada nos favoritos. Ela chega à consulta como parâmetro do prepared statement, nunca como parte do SQL.
 

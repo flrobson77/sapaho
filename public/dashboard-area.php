@@ -21,14 +21,15 @@ topo_interno($titulo, $usuario, 'dashboard');
         <p>Nenhum docente está cadastrado com esta sigla.</p>
 <?php else: ?>
         <p>Sigla <?= e($sigla) ?>. Total de aulas: <strong><?= array_sum(array_column($docentes, 'ar')) ?></strong>.</p>
-        <div class="lista">
-            <div class="lista-cabecalho" aria-hidden="true"><span>Nome de guerra</span><span>Vínculo</span><span>Status</span><span>Aulas (AR)</span></div>
+        <div class="lista da-area">
+            <div class="lista-cabecalho" aria-hidden="true"><span>Nome de guerra</span><span>Vínculo</span><span>Status</span><span>Função</span><span>Aulas (AR)</span></div>
             <ul>
 <?php foreach ($docentes as $docente): ?>
                 <li><a class="linha" href="docente.php?id=<?= (int) $docente['id'] ?>">
                     <strong><?= e($docente['nome_guerra']) ?></strong>
                     <span><?= e($docente['vinculo']) ?></span>
                     <span><?= e($docente['status']) ?></span>
+                    <span><?= e($docente['funcao']) ?></span>
                     <span><b class="so-celular">Aulas:</b> <?= (int) $docente['ar'] ?></span>
                 </a></li>
 <?php endforeach; ?>
