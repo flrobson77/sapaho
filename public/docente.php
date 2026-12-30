@@ -14,7 +14,8 @@ if (!$gestao && ($_GET['id'] ?? '') !== (string) $usuario['id']) {
     acesso_restrito($usuario);
 }
 
-$docente = docente_da_pagina($usuario);
+$docente = docente_da_pagina($usuario, tem_perfil($usuario, PERFIS_ACESSO));
+$excluido = $docente['excluido_em'] !== null;
 $acesso = tem_perfil($usuario, PERFIS_ACESSO) ? buscar_acesso((int) $docente['id']) : null;
 $alteracoes = buscar_alteracoes((int) $docente['id']);
 
@@ -33,12 +34,14 @@ $calculados = [
 topo_interno($docente['nome_guerra'], $usuario, 'docentes');
 ?>
 <?php if ($gestao): ?>
-        <p class="voltar"><a href="docentes.php">Voltar para a lista</a></p>
+        <p class="voltar"><a href="docentes.php<?= $excluido ? '?excluidos=1' : '' ?>">Voltar para a lista</a></p>
 <?php endif; ?>
         <?php mensagem($aviso, 'certo'); ?>
         <div class="titulo">
             <h1><?= e($docente['nome_guerra']) ?></h1>
-<?php if ($gestao): ?>
+<?php if ($excluido): ?>
+            <a class="botao" href="docente-exclusao.php?id=<?= (int) $docente['id'] ?>">Restaurar</a>
+<?php elseif ($gestao): ?>
             <div class="acoes">
 <?php if ($acesso !== null): ?>
                 <a href="docente-perfil.php?id=<?= (int) $docente['id'] ?>">Alterar perfil</a>
@@ -47,6 +50,9 @@ topo_interno($docente['nome_guerra'], $usuario, 'docentes');
             </div>
 <?php endif; ?>
         </div>
+<?php if ($excluido): ?>
+        <p>Docente excluído em <?= e(date('d/m/Y \à\s H:i', strtotime($docente['excluido_em']))) ?>. A ficha está guardada só para consulta.</p>
+<?php endif; ?>
 <?php if (!$gestao): ?>
         <p>Encontrou algum dado errado? <a href="<?= e(link_divergencia($docente)) ?>">Avise por e-mail</a>
            ou escreva para <?= e(email_divergencias()) ?>.</p>

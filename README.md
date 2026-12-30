@@ -20,8 +20,8 @@ Uma pasta interna nova precisa de um `.htaccess` igual ao de `app/`.
 
 1. Crie a base em `utf8mb4_unicode_ci`. Em servidor próprio, use `banco/00_criar_base.sql`;
    em hospedagem compartilhada, crie pelo painel.
-2. Com a base selecionada, execute `banco/01_docentes.sql`, `banco/03_usuarios.sql` e
-   `banco/04_historico.sql`.
+2. Com a base selecionada, execute `banco/01_docentes.sql`, `banco/03_usuarios.sql`,
+   `banco/04_historico.sql` e `banco/05_exclusao.sql`.
    O 02 é a carga de docentes, que não fica no repositório.
 3. Copie `config/config.exemplo.php` para `config/config.php` e preencha.
 4. Aponte a raiz do site para `public/` e abra o endereço.
@@ -46,7 +46,8 @@ INSERT INTO usuario_perfis (docente_id, perfil) VALUES (@docente, 'Administrador
 Retirar o acesso ou um perfil vale na hora, mesmo para quem está conectado.
 
 No primeiro acesso, ou quando esquece a senha, a pessoa informa o e-mail, recebe um código de
-6 números e cria a senha. Ninguém da equipe conhece ou define a senha de outra pessoa.
+6 números e cria a senha. A exceção é a senha informada
+no cadastro, que quem cadastrou conhece até a pessoa trocá-la.
 
 | Decisão | Motivo |
 |---|---|
@@ -75,6 +76,7 @@ e de depois. O que for alterado direto no banco, pelo phpMyAdmin, não entra no 
 | `docentes.php` | Lista nome de guerra, função e e-mail; a linha abre a ficha |
 | `docente.php?id=` | Ficha com todos os dados, só leitura |
 | `docente-editar.php` | Altera, com `?id=`, ou inclui |
+| `docente-exclusao.php?id=` | Exclui ou restaura; só Diretor, Administrador e Desenvolvedor |
 | `docente-perfil.php?id=` | Acesso e perfis; só Diretor, Administrador e Desenvolvedor (`PERFIS_ACESSO`) |
 
 | Decisão | Motivo |
@@ -84,11 +86,14 @@ e de depois. O que for alterado direto no banco, pelo phpMyAdmin, não entra no 
 | Salvar compara a ficha com a que foi aberta | Se duas pessoas editam ao mesmo tempo, a segunda não apaga o trabalho da primeira |
 | E-mail e nome de guerra repetidos são barrados pela chave única do banco | Consultar antes de gravar deixaria uma brecha entre os dois passos |
 | Histórico gravado na mesma transação que altera o docente | Não existe alteração sem registro, nem registro de algo que falhou |
-| Ninguém retira de si o último perfil que altera perfis | Sempre sobra alguém para administrar os acessos |
+| Excluir marca a data em `excluido_em` e encerra o acesso, sem apagar a linha | O histórico continua inteiro, e um engano se desfaz em "Docentes excluídos" |
+| Ninguém exclui a si mesmo nem retira de si o último perfil que altera perfis | Sempre sobra alguém para administrar os acessos |
 | Coordenador não troca o e-mail de Diretor, Administrador ou Desenvolvedor | O e-mail recebe o código de senha: trocá-lo seria tomar a conta |
 | Trocar o e-mail cancela os códigos de acesso pendentes | Eles foram para o endereço antigo |
 
-Incluir um docente não dá acesso ao sistema: isso é feito em "Alterar perfil".
+Ao incluir um docente, Diretor, Administrador e Desenvolvedor escolhem o primeiro acesso: código por
+e-mail, pedido pela própria pessoa, ou uma senha informada na hora. O histórico guarda qual foi e quem
+incluiu, nunca a senha. Quando o Coordenador inclui, o docente fica sem acesso até "Alterar perfil".
 
 ## Dados e senhas
 

@@ -20,6 +20,35 @@ function campos_acesso(): array
     ];
 }
 
+/** Como a pessoa nova entra pela primeira vez: valor do formulário => texto do histórico. */
+const PRIMEIRO_ACESSO = [
+    'codigo' => 'Código por e-mail',
+    'senha'  => 'Senha informada no cadastro',
+];
+
+/**
+ * Cria a conta de um docente recém-incluído, só com o perfil Docente. Chame dentro da transação da
+ * inclusão. Sem hash, a pessoa cria a própria senha em "Primeiro acesso", com o código por e-mail.
+ */
+function criar_conta(int $docenteId, ?string $senhaHash, int $autorId): void
+{
+    bd()->prepare('INSERT INTO usuarios (docente_id, senha_hash) VALUES (?, ?)')->execute([$docenteId, $senhaHash]);
+
+    // O histórico guarda quem definiu a senha, nunca a senha
+    $forma = PRIMEIRO_ACESSO[$senhaHash === null ? 'codigo' : 'senha'];
+    registrar_alteracao(
+        $docenteId, $autorId, 'Alteração', campos_acesso() + campo_primeiro_acesso(),
+        valores_acesso(['acesso' => false, 'perfis' => ['Docente']]) + ['primeiro_acesso' => null],
+        valores_acesso(buscar_acesso($docenteId)) + ['primeiro_acesso' => $forma]
+    );
+}
+
+/** Aparece só no histórico: a ficha mostra a situação atual, e isto é como ela começou. */
+function campo_primeiro_acesso(): array
+{
+    return ['primeiro_acesso' => ['rotulo' => 'Primeiro acesso']];
+}
+
 /** Situação atual: ['acesso' => bool, 'perfis' => ['Docente', ...]]. Sem conta é o mesmo que sem acesso. */
 function buscar_acesso(int $docenteId): array
 {
@@ -57,6 +86,22 @@ function acesso_do_formulario(): array
 }
 
 /**
+ * Trava os perfis até o fim da transação e confere se o autor ainda pode alterá-los. Se duas pessoas
+ * retirarem o perfil uma da outra ao mesmo tempo, a segunda espera, já não o tem e é recusada:
+ * nunca ficam as duas sem ele.
+ */
+function autor_ainda_altera_perfis(int $autorId): bool
+{
+    $consulta = bd()->query('SELECT docente_id, perfil FROM usuario_perfis ORDER BY docente_id, perfil FOR UPDATE');
+    foreach ($consulta->fetchAll() as $linha) {
+        if ((int) $linha['docente_id'] === $autorId && in_array($linha['perfil'], PERFIS_ACESSO, true)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
  * Grava o acesso e os perfis e registra no histórico. Devolve o problema, ou null se gravou.
  * A conta nasce aqui, sem senha: a pessoa a cria em "Primeiro acesso", com o código por e-mail.
  */
@@ -73,24 +118,18 @@ function gravar_acesso(int $docenteId, array $novo, string $versao, array $autor
     $bd = bd();
     $bd->beginTransaction();
     try {
-        // Trava os perfis e confere o autor de novo. Se duas pessoas retirarem o perfil uma da outra ao
-        // mesmo tempo, a segunda espera, já não tem o perfil e é recusada: nunca ficam as duas sem ele.
-        $consulta = $bd->query('SELECT docente_id, perfil FROM usuario_perfis ORDER BY docente_id, perfil FOR UPDATE');
-        $podem = [];
-        foreach ($consulta->fetchAll() as $linha) {
-            if (in_array($linha['perfil'], PERFIS_ACESSO, true)) {
-                $podem[] = (int) $linha['docente_id'];
-            }
-        }
-        if (!in_array($autorId, $podem, true)) {
+        if (!autor_ainda_altera_perfis($autorId)) {
             $bd->rollBack();
             return 'Seu perfil mudou, e você não pode mais alterar perfis. Nada foi gravado.';
         }
 
+        $consulta = $bd->prepare('SELECT excluido_em IS NULL FROM docentes WHERE id = ? FOR UPDATE');
+        $consulta->execute([$docenteId]);
+        $naLista = (int) $consulta->fetchColumn() === 1;
         $atual = buscar_acesso($docenteId);
-        if (!hash_equals(versao_acesso($atual), $versao)) {
+        if (!$naLista || !hash_equals(versao_acesso($atual), $versao)) {
             $bd->rollBack();
-            return 'Outra pessoa alterou este perfil enquanto você editava, e nada foi gravado. Abra a ficha de novo para ver a situação atual.';
+            return 'Outra pessoa alterou este perfil ou excluiu o docente enquanto você editava, e nada foi gravado. Abra a ficha de novo para ver a situação atual.';
         }
 
         if ($novo['acesso']) {
@@ -106,7 +145,7 @@ function gravar_acesso(int $docenteId, array $novo, string $versao, array $autor
         }
 
         registrar_alteracao(
-            $docenteId, $autorId, campos_acesso(),
+            $docenteId, $autorId, 'Alteração', campos_acesso(),
             valores_acesso($atual), valores_acesso(buscar_acesso($docenteId))
         );
         $bd->commit();

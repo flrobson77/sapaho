@@ -53,25 +53,28 @@ function campos_docente(): array
     return array_merge(...array_values(grupos_docente()));
 }
 
-function listar_docentes(): array
+function listar_docentes(bool $excluidos = false): array
 {
-    return bd()->query('SELECT id, nome_guerra, funcao, email FROM docentes ORDER BY nome_guerra')->fetchAll();
+    return bd()->query(
+        'SELECT id, nome_guerra, funcao, email FROM docentes
+          WHERE excluido_em IS ' . ($excluidos ? 'NOT NULL' : 'NULL') . ' ORDER BY nome_guerra'
+    )->fetchAll();
 }
 
 /** Busca pela visão, que já traz AR, dias e situação calculados. */
 function buscar_docente(int $id): ?array
 {
-    $consulta = bd()->prepare('SELECT * FROM vw_docentes WHERE id = ?');
+    $consulta = bd()->prepare('SELECT v.*, d.excluido_em FROM vw_docentes v JOIN docentes d ON d.id = v.id WHERE v.id = ?');
     $consulta->execute([$id]);
     return $consulta->fetch() ?: null;
 }
 
-/** Docente do ?id= da página. Sem ele, responde 404 e encerra. */
-function docente_da_pagina(array $usuario): array
+/** Docente do ?id= da página. Se não existe, ou foi excluído e a página não aceita, responde 404 e encerra. */
+function docente_da_pagina(array $usuario, bool $aceitaExcluido = false): array
 {
     $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
     $docente = is_int($id) ? buscar_docente($id) : null;
-    if ($docente === null) {
+    if ($docente === null || ($docente['excluido_em'] !== null && !$aceitaExcluido)) {
         http_response_code(404);
         topo_interno('Docente não encontrado', $usuario, 'docentes');
         echo '<h1>Docente não encontrado</h1><p><a href="docentes.php">Voltar para a lista de docentes</a></p>';
@@ -151,8 +154,9 @@ function versao_docente(array $docente): string
 /**
  * Inclui o docente ($id null) ou altera um existente, e registra no histórico. Devolve ['id' => ...] quando gravou,
  * ou ['erros' => [...]]; a chave 'geral' é o erro que não pertence a um campo.
+ * Na inclusão, $conta = ['senha_hash' => ?string] cria também o acesso ao sistema; null não cria.
  */
-function gravar_docente(?int $id, array $dados, string $versao, array $autor): array
+function gravar_docente(?int $id, array $dados, string $versao, array $autor, ?array $conta = null): array
 {
     $dados = array_map(fn(string $valor): ?string => $valor === '' ? null : $valor, $dados);
     $colunas = array_keys($dados);    // vêm de campos_docente(), nunca do navegador
@@ -172,9 +176,9 @@ function gravar_docente(?int $id, array $dados, string $versao, array $autor): a
             $consulta = $bd->prepare('SELECT * FROM docentes WHERE id = ? FOR UPDATE');
             $consulta->execute([$id]);
             $atual = $consulta->fetch();
-            if (!$atual || !hash_equals(versao_docente($atual), $versao)) {
+            if (!$atual || $atual['excluido_em'] !== null || !hash_equals(versao_docente($atual), $versao)) {
                 $bd->rollBack();
-                return ['erros' => ['geral' => 'Outra pessoa alterou esta ficha enquanto você editava, e nada foi gravado. Abra a ficha de novo para ver os dados atuais.']];
+                return ['erros' => ['geral' => 'Outra pessoa alterou ou excluiu esta ficha enquanto você editava, e nada foi gravado. Abra a ficha de novo para ver os dados atuais.']];
             }
 
             // O e-mail é o login e recebe o código que troca a senha. Sem esta regra, um Coordenador
@@ -197,7 +201,10 @@ function gravar_docente(?int $id, array $dados, string $versao, array $autor): a
         // Relê o que ficou gravado: o histórico compara banco com banco, não com o texto digitado
         $consulta = $bd->prepare('SELECT * FROM docentes WHERE id = ?');
         $consulta->execute([$id]);
-        registrar_alteracao($id, (int) $autor['id'], campos_docente(), $atual, $consulta->fetch());
+        registrar_alteracao($id, (int) $autor['id'], $atual === null ? 'Inclusão' : 'Alteração', campos_docente(), $atual, $consulta->fetch());
+        if ($atual === null && $conta !== null) {
+            criar_conta($id, $conta['senha_hash'], (int) $autor['id']);
+        }
         $bd->commit();
         return ['id' => $id];
     } catch (PDOException $erro) {
@@ -206,9 +213,13 @@ function gravar_docente(?int $id, array $dados, string $versao, array $autor): a
         if (($erro->errorInfo[1] ?? null) !== 1062) {
             throw $erro;
         }
-        return ['erros' => str_contains($erro->getMessage(), 'uk_docentes_email')
-            ? ['email' => 'Já existe um docente com este e-mail.']
-            : ['nome_guerra' => 'Já existe um docente com este nome de guerra.']];
+        [$campo, $rotulo] = str_contains($erro->getMessage(), 'uk_docentes_email')
+            ? ['email', 'este e-mail'] : ['nome_guerra', 'este nome de guerra'];
+        $consulta = $bd->prepare("SELECT excluido_em IS NOT NULL FROM docentes WHERE $campo = ?");
+        $consulta->execute([$dados[$campo]]);
+        return ['erros' => [$campo => (int) $consulta->fetchColumn() === 1
+            ? "Um docente excluído tem $rotulo. Restaure-o em \"Docentes excluídos\" em vez de incluir outro."
+            : "Já existe um docente com $rotulo."]];
     }
 }
 
