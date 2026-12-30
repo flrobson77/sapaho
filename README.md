@@ -20,7 +20,8 @@ Uma pasta interna nova precisa de um `.htaccess` igual ao de `app/`.
 
 1. Crie a base em `utf8mb4_unicode_ci`. Em servidor próprio, use `banco/00_criar_base.sql`;
    em hospedagem compartilhada, crie pelo painel.
-2. Com a base selecionada, execute `banco/01_docentes.sql` e `banco/03_usuarios.sql`.
+2. Com a base selecionada, execute `banco/01_docentes.sql`, `banco/03_usuarios.sql` e
+   `banco/04_historico.sql`.
    O 02 é a carga de docentes, que não fica no repositório.
 3. Copie `config/config.exemplo.php` para `config/config.php` e preencha.
 4. Aponte a raiz do site para `public/` e abra o endereço.
@@ -57,6 +58,34 @@ No primeiro acesso, ou quando esquece a senha, a pessoa informa o e-mail, recebe
 
 Em desenvolvimento, sem servidor de e-mail, aponte `sendmail_path` para um script que grave a
 mensagem em arquivo: `php -d sendmail_path=/caminho/do/script -S localhost:8000 -t public`.
+
+## Docentes
+
+Administrador, Desenvolvedor, Coordenador e Diretor consultam, incluem e alteram qualquer docente.
+Quem é só docente vê a própria ficha, sem alterar, com um link de e-mail para avisar de dado errado; as
+outras páginas respondem "Acesso restrito" (403). A lista de perfis é a constante `PERFIS_GESTAO`, em
+`app/sessao.php`, e quem recebe os avisos é `divergencias`, no `config.php`.
+
+Depois do login, a página inicial mostra as últimas alterações: para o docente, as da ficha dele; para os
+quatro perfis, as de todos. A ficha traz o histórico completo, com quem alterou, quando e o valor de antes
+e de depois. O que for alterado direto no banco, pelo phpMyAdmin, não entra no histórico.
+
+| Página | O que faz |
+|---|---|
+| `docentes.php` | Lista nome de guerra, função e e-mail; a linha abre a ficha |
+| `docente.php?id=` | Ficha com todos os dados, só leitura |
+| `docente-editar.php` | Altera, com `?id=`, ou inclui |
+
+| Decisão | Motivo |
+|---|---|
+| Os campos são descritos uma vez, em `app/docentes.php` | Ficha, formulário, validação e SQL não divergem |
+| A ficha abre só para leitura | Evita alteração sem querer |
+| Salvar compara a ficha com a que foi aberta | Se duas pessoas editam ao mesmo tempo, a segunda não apaga o trabalho da primeira |
+| E-mail e nome de guerra repetidos são barrados pela chave única do banco | Consultar antes de gravar deixaria uma brecha entre os dois passos |
+| Histórico gravado na mesma transação que altera o docente | Não existe alteração sem registro, nem registro de algo que falhou |
+| Trocar o e-mail cancela os códigos de acesso pendentes | Eles foram para o endereço antigo |
+
+Incluir um docente não dá acesso ao sistema: isso continua em "Quem pode entrar".
 
 ## Dados e senhas
 

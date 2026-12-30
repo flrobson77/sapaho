@@ -13,5 +13,7 @@ return [
         // Quem assina os e-mails com o código de acesso. Use uma conta que exista na hospedagem:
         // um remetente de outro domínio costuma cair no spam ou ser recusado.
         'remetente' => 'sapaho@exemplo.com.br',
+        // Opcional: quem recebe os avisos de dado errado na ficha. Sem esta linha, é o remetente.
+        // 'divergencias' => 'coordenacao@exemplo.com.br',
     ],
 ];
