@@ -1,0 +1,80 @@
+// Modelo conceitual na notação de Chen. Gerar: dot -Tsvg mer-conceitual.dot -o mer-conceitual.svg
+graph mer {
+  layout=neato; overlap=true; splines=line; bgcolor="#FFFFFF"; pad=0.2
+  node [fontname="Liberation Sans", fontsize=13, style=filled, color="#14663C"]
+  edge [fontname="Liberation Sans", fontsize=13, color="#55645B"]
+
+  node [shape=box, fillcolor="#DFEAE3", width=1.5, height=0.55]
+  DOCENTE [pos="0,0!"]
+  "USUÁRIO" [pos="4.6,0!", peripheries=2]
+  PERFIL [pos="9.9,1.3!"]
+  "CÓDIGO DE ACESSO" [pos="9.9,-1.3!"]
+  "ALTERAÇÃO" [pos="0,-4.4!"]
+  "CAMPO ALTERADO" [pos="4.95,-4.4!", peripheries=2]
+  "TENTATIVA DE LOGIN" [pos="9.9,-4.4!"]
+
+  node [shape=diamond, fillcolor="#FFF8E1", width=1.5, height=0.8, fontsize=12]
+  substitui [pos="-3.2,0!"]
+  "tem conta" [pos="2.3,0!", peripheries=2]
+  acumula [pos="7,1.3!"]
+  recebe [pos="7,-1.3!"]
+  sofre [pos="-1.2,-2.2!"]
+  faz [pos="1.2,-2.2!"]
+  detalha [pos="2.3,-4.4!", peripheries=2]
+
+  node [shape=ellipse, fillcolor="#FFFFFF", width=0.9, height=0.4, fontsize=12]
+  d1 [label=<<u>id</u>>, pos="-1.9,1.5!"]
+  d2 [label="nome", pos="-0.9,1.9!"]
+  d3 [label="e-mail", pos="0.2,2!"]
+  d4 [label="vínculo", pos="1.3,1.9!"]
+  d5 [label="status", pos="2.2,1.4!"]
+  u1 [label="senha", pos="4,1.3!"]
+  u2 [label="ativo", pos="5.2,1.3!"]
+  p1 [label=<<u>nome</u>>, pos="9.9,2.4!"]
+  c1 [label=<<u>id</u>>, pos="9.2,-2.4!"]
+  c2 [label="validade", pos="10.6,-2.4!"]
+  a1 [label=<<u>id</u>>, pos="-1.3,-5.6!"]
+  a2 [label="ação", pos="-0.1,-5.7!"]
+  a3 [label="data", pos="1.1,-5.6!"]
+  k1 [label="campo (chave parcial)", pos="3.2,-5.6!"]
+  k2 [label="anterior", pos="5.1,-5.8!"]
+  k3 [label="novo", pos="6.3,-5.6!"]
+  t1 [label=<<u>id</u>>, pos="8.6,-5.6!"]
+  t2 [label="e-mail digitado", pos="10,-5.8!"]
+  t3 [label="IP", pos="11.4,-5.6!"]
+
+  DOCENTE -- {d1 d2 d3 d4 d5}
+  "USUÁRIO" -- {u1 u2}
+  PERFIL -- p1
+  "CÓDIGO DE ACESSO" -- {c1 c2}
+  "ALTERAÇÃO" -- {a1 a2 a3}
+  "CAMPO ALTERADO" -- {k1 k2 k3}
+  "TENTATIVA DE LOGIN" -- {t1 t2 t3}
+
+  // Participação (mínimo, máximo) ao lado de cada entidade
+  node [shape=plaintext, style="", width=0.1, height=0.1, fontsize=12]
+  n1 [label="titular (0,1)", pos="-1.75,0.62!"]
+  n2 [label="substituto (0,1)", pos="-1.9,-0.62!"]
+  n3 [label="(0,1)", pos="1.15,0.2!"]
+  n4 [label="(1,1)", pos="3.45,0.2!"]
+  n5 [label="(0,n)", pos="5.55,0.72!"]
+  n6 [label="(0,n)", pos="8.4,1.5!"]
+  n7 [label="(0,n)", pos="5.55,-0.72!"]
+  n8 [label="(1,1)", pos="8.3,-1.1!"]
+  n9 [label="(0,n)", pos="-0.75,-0.75!"]
+  n10 [label="(0,n)", pos="0.75,-0.75!"]
+  n11 [label="(1,1)", pos="-0.95,-3.45!"]
+  n12 [label="(1,1)", pos="0.95,-3.45!"]
+  n13 [label="(0,n)", pos="1.15,-4.2!"]
+  n14 [label="(1,1)", pos="3.5,-4.2!"]
+
+  DOCENTE:nw -- substitui:n
+  DOCENTE:sw -- substitui:s
+  DOCENTE -- "tem conta"
+  "tem conta" -- "USUÁRIO"
+  "USUÁRIO" -- acumula -- PERFIL
+  "USUÁRIO" -- recebe -- "CÓDIGO DE ACESSO"
+  DOCENTE -- sofre -- "ALTERAÇÃO"
+  DOCENTE -- faz -- "ALTERAÇÃO"
+  "ALTERAÇÃO" -- detalha -- "CAMPO ALTERADO"
+}

@@ -1,0 +1,46 @@
+@startuml
+!include estilo.iuml
+left to right direction
+actor "Docente" as doc
+actor "Coordenador" as coo
+actor "Diretor" as dir
+actor "Administrador" as adm
+actor "Desenvolvedor" as dev
+doc <|-- coo
+coo <|-- dir
+dir <|-- adm
+dir <|-- dev
+
+rectangle SAPAHO {
+  usecase "Entrar e sair" as u1
+  usecase "Criar ou trocar a senha\ncom código por e-mail" as u2
+  usecase "Ver a própria ficha\ne o histórico dela" as u3
+  usecase "Informar divergência" as u4
+  usecase "Consultar docentes" as u5
+  usecase "Incluir e alterar docente" as u6
+  usecase "Indicar o titular\nde um substituto" as u7
+  usecase "Ver o dashboard e\nconferir os números" as u8
+  usecase "Alterar acesso e perfis" as u9
+  usecase "Excluir e restaurar docente" as u10
+  usecase "Ler documentação e diário" as u11
+  usecase "Ver e marcar\ndocentes de teste" as u12
+  usecase "Registrar no histórico" as u13
+}
+doc --> u1
+doc --> u2
+doc --> u3
+u4 .> u3 : <<extend>>
+coo --> u5
+coo --> u6
+coo --> u8
+u7 .> u6 : <<extend>>
+dir --> u9
+dir --> u10
+adm --> u11
+adm --> u12
+dev --> u11
+dev --> u12
+u6 .> u13 : <<include>>
+u9 .> u13 : <<include>>
+u10 .> u13 : <<include>>
+@enduml

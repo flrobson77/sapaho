@@ -1,0 +1,16 @@
+@startuml
+!include estilo.iuml
+hide empty description
+state "Ativo" as a
+state "Afastado sem substituto" as s : conta como descoberto\nno dashboard
+state "Afastado com substituto" as c
+state "Ativo com vínculo aberto" as v : o substituto ainda\naponta para o titular
+[*] --> a
+a --> s : status deixa de ser Ativo
+s --> a : status volta a Ativo
+s --> c : indicar substituto\n[titular efetivo e sem outro substituto]
+c --> s : encerrar vínculo ou excluir substituto
+c --> v : status volta a Ativo
+v --> c : novo afastamento
+v --> a : encerrar vínculo ou excluir substituto
+@enduml

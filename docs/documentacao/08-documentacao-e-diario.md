@@ -15,7 +15,13 @@ O conteúdo são arquivos de texto em Markdown, guardados com o código:
 
 Para acrescentar uma página, basta criar o arquivo. A primeira linha, com `#`, é o título, e o primeiro parágrafo é o resumo que aparece na lista.
 
-A função `markdown()`, em `app/documentacao.php`, converte o texto em HTML. Ela entende títulos, parágrafos, listas, tabelas, blocos de código, negrito, código e links.
+A função `markdown()`, em `app/documentacao.php`, converte o texto em HTML. Ela entende títulos, parágrafos, listas, tabelas, blocos de código, diagramas, negrito, código e links.
+
+## Diagramas
+
+Os desenhos ficam em `docs/diagramas/`, e cada um tem dois arquivos: o texto que o descreve (`.puml` ou `.dot`) e o `.svg` gerado dele. Para mudar um diagrama, edite o texto e rode `gerar.sh`, na mesma pasta. O programa que gera, o PlantUML, não precisa estar na hospedagem: só o `.svg` pronto é usado.
+
+A imagem entra no texto com `![Legenda](../diagramas/nome.svg)`, sozinha na linha. A página `diagrama.php` a entrega só para quem pode ler a documentação.
 
 ## Decisões
 

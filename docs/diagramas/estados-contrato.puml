@@ -1,0 +1,15 @@
+@startuml
+!include estilo.iuml
+hide empty description
+left to right direction
+state "NOVO" as n
+state "SEGUNDA" as g
+state "TERCEIRA" as t
+state "ÚLTIMA" as u
+state "FINAL" as f : passou do limite\nde 2 anos
+[*] --> n : início do contrato
+n --> g : 180 dias
+g --> t : 360 dias
+t --> u : 540 dias
+u --> f : 2 anos
+@enduml

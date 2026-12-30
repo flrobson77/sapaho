@@ -141,7 +141,11 @@ a { color: var(--verde); }
 
 /* Documentação e diário */
 .menu a + a { margin-top: .25rem; }
-.texto { max-width: 46rem; overflow-wrap: anywhere; }
+.texto { overflow-wrap: anywhere; }
+.texto > * { max-width: 46rem; }
+.texto > .diagrama { max-width: none; margin: 1.25rem 0 1.75rem; }
+.diagrama img { display: block; max-width: 100%; height: auto; }
+.diagrama figcaption { margin-top: .5rem; font-size: .95rem; color: var(--apoio); }
 .texto h2 { margin: 2.25rem 0 .5rem; font-size: 1.3rem; line-height: 1.3; color: var(--verde); }
 .texto h3 { margin: 1.5rem 0 .35rem; font-size: 1.05rem; }
 .texto li { margin: .35rem 0; }

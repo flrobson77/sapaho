@@ -1,0 +1,38 @@
+@startuml
+!include estilo.iuml
+actor Pessoa as p
+participant "Páginas\n(public/)" as pg
+participant "acesso" as a
+participant "email" as e
+participant "sessao" as s
+database "Banco" as b
+p -> pg : informa o e-mail
+pg -> a : criar_codigo(email)
+a -> b : procura conta ativa com esse e-mail
+alt tem conta e está no limite de pedidos
+  a -> b : grava o hash do código, válido por 15 min
+  a --> pg : código
+  pg --> p : tela do código
+  pg -> e : enviar_codigo(usuario, codigo)
+  e -->> p : e-mail com 6 números
+else não tem conta, ou passou do limite
+  a --> pg : null
+  pg --> p : a mesma tela do código
+end
+note over pg : A resposta é igual nos dois casos:\na tela não revela quem tem conta
+p -> pg : digita o código
+pg -> a : conferir_codigo(id, codigo)
+a -> b : conta a tentativa e confere (até 5)
+alt código certo
+  a --> pg : id do usuário
+  pg --> p : tela de nova senha
+  p -> pg : cria a senha
+  pg -> a : gravar_senha(id, senha)
+  a -> b : grava o hash e cancela os códigos pendentes
+  pg -> s : entrar(usuario)
+  pg --> p : página inicial
+else errado, vencido ou esgotado
+  a --> pg : null
+  pg --> p : "Código incorreto ou vencido"
+end
+@enduml
