@@ -124,6 +124,7 @@ a { color: var(--verde); }
 .dados th:first-child { width: 7.5rem; }
 .dados th:nth-child(3) { width: 4.5rem; }
 .areas th:first-child { width: 38%; }
+.areas a { display: block; }
 .dados td { font-variant-numeric: tabular-nums; }
 .dados small { color: var(--apoio); font-size: .9rem; }
 .dados .total th, .dados .total td { font-weight: 700; border-bottom: 0; }

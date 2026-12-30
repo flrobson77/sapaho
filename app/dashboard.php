@@ -78,6 +78,18 @@ function dados_do_dashboard(): array
     return $dados;
 }
 
+/** Docentes de uma área, pelas mesmas regras de dados_do_dashboard(), para os totais baterem. */
+function docentes_da_area(string $sigla): array
+{
+    $consulta = bd()->prepare(
+        'SELECT id, nome_guerra, vinculo, status, ar FROM docentes
+          WHERE tipo_aula = ? AND excluido_em IS NULL
+          ORDER BY nome_guerra'
+    );
+    $consulta->execute([$sigla]);
+    return $consulta->fetchAll();
+}
+
 function percentual(int $parte, int $total): string
 {
     return $total === 0 ? '0%' : number_format($parte / $total * 100, 1, ',', '.') . '%';

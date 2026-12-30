@@ -62,8 +62,9 @@ topo_interno('Dashboard', $usuario, 'dashboard');
 <?php endforeach; ?>
         </div>
 
-        <h2 class="secao">Área de atuação e total de aulas</h2>
-        <p>Efetivos e substitutos, pela sigla da área de contratação/atuação. As aulas são a soma do AR: LA menos IA.</p>
+        <h2 class="secao" id="areas">Área de atuação e total de aulas</h2>
+        <p>Efetivos e substitutos, pela sigla da área de contratação/atuação. As aulas são a soma do AR: LA menos IA.
+            Clique em uma área para ver os docentes dela.</p>
 <?php if ($dados['aulas_afastados'] > 0): ?>
         <p>O total inclui <?= $dados['aulas_afastados'] ?> aulas de efetivos com status diferente de Ativo
             (<?= $dados['afastados_com_aulas'] ?> <?= $dados['afastados_com_aulas'] === 1 ? 'docente' : 'docentes' ?>).</p>
@@ -72,7 +73,7 @@ topo_interno('Dashboard', $usuario, 'dashboard');
             <tr><th scope="col">Área</th><th scope="col">Docentes</th><th scope="col">%</th><th scope="col">Aulas</th></tr>
 <?php foreach ($dados['areas'] as $sigla => $area): ?>
             <tr>
-                <th scope="row"><?= e((string) $sigla) ?><?php if (isset(AREAS[$sigla])): ?> <small><?= e(AREAS[$sigla]) ?></small><?php endif; ?></th>
+                <th scope="row"><a href="dashboard-area.php?sigla=<?= e(rawurlencode((string) $sigla)) ?>"><?= e((string) $sigla) ?><?php if (isset(AREAS[$sigla])): ?> <small><?= e(AREAS[$sigla]) ?></small><?php endif; ?></a></th>
                 <td><?= barra($area['docentes'], $maxDocentes) ?></td>
                 <td><?= percentual($area['docentes'], $docentes) ?></td>
                 <td><?= barra($area['aulas'], $maxAulas) ?></td>
