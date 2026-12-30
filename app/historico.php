@@ -7,25 +7,24 @@ const ULTIMAS_ALTERACOES = 10;    // quantas a página inicial mostra
 
 /**
  * Registra a gravação. Chame dentro da mesma transação que mudou o docente: assim ou as duas
- * coisas ficam gravadas, ou nenhuma. $campos diz o que comparar; $antes é null na inclusão.
+ * coisas ficam gravadas, ou nenhuma. $campos diz o que comparar.
+ * Uma alteração que não mudou nada não é registrada; na inclusão, $antes é null e só a ação fica.
  */
-function registrar_alteracao(int $docenteId, int $autorId, array $campos, ?array $antes, array $depois): void
+function registrar_alteracao(int $docenteId, int $autorId, string $acao, array $campos, ?array $antes, array $depois): void
 {
     $mudancas = [];
-    if ($antes !== null) {
-        foreach (array_keys($campos) as $campo) {
-            if ((string) $antes[$campo] !== (string) $depois[$campo]) {
-                $mudancas[$campo] = [$antes[$campo], $depois[$campo]];
-            }
+    foreach ($antes === null ? [] : array_keys($campos) as $campo) {
+        if ((string) $antes[$campo] !== (string) $depois[$campo]) {
+            $mudancas[$campo] = [$antes[$campo], $depois[$campo]];
         }
-        if ($mudancas === []) {
-            return;    // salvou sem mudar nada
-        }
+    }
+    if ($acao === 'Alteração' && $mudancas === []) {
+        return;
     }
 
     $bd = bd();
     $bd->prepare('INSERT INTO alteracoes_docente (docente_id, autor_id, acao, criado_em) VALUES (?, ?, ?, NOW())')
-        ->execute([$docenteId, $autorId, $antes === null ? 'Inclusão' : 'Alteração']);
+        ->execute([$docenteId, $autorId, $acao]);
     $alteracaoId = $bd->lastInsertId();
 
     $grava = $bd->prepare('INSERT INTO alteracao_campos (alteracao_id, campo, anterior, novo) VALUES (?, ?, ?, ?)');
@@ -38,7 +37,7 @@ function registrar_alteracao(int $docenteId, int $autorId, array $campos, ?array
 function buscar_alteracoes(?int $docenteId, ?int $limite = null): array
 {
     $consulta = bd()->prepare(
-        'SELECT a.id, a.docente_id, a.acao, a.criado_em, d.nome_guerra AS docente, q.nome_guerra AS autor
+        'SELECT a.id, a.docente_id, a.acao, a.criado_em, d.nome_guerra AS docente, d.excluido_em, q.nome_guerra AS autor
            FROM alteracoes_docente a
            JOIN docentes d ON d.id = a.docente_id
            JOIN docentes q ON q.id = a.autor_id'
@@ -78,12 +77,13 @@ function mostrar_alteracoes(array $alteracoes, bool $comDocente): void
         $quando = date('d/m/Y \à\s H:i', strtotime($alteracao['criado_em']));
         ?>
             <li>
-                <p><?php if ($comDocente): ?><a href="docente.php?id=<?= (int) $alteracao['docente_id'] ?>"><?= e($alteracao['docente']) ?></a>: <?php endif; ?>
+                <p><?php if ($comDocente && $alteracao['excluido_em'] !== null): ?><?= e($alteracao['docente']) ?>: <?php
+                    elseif ($comDocente): ?><a href="docente.php?id=<?= (int) $alteracao['docente_id'] ?>"><?= e($alteracao['docente']) ?></a>: <?php endif; ?>
                     <?= e($comDocente ? mb_strtolower($alteracao['acao']) : $alteracao['acao']) ?> por <strong><?= e($alteracao['autor']) ?></strong>
                     <time datetime="<?= e($alteracao['criado_em']) ?>"><?= e($quando) ?></time></p>
 <?php if ($alteracao['campos'] !== []): ?>
                 <ul>
-<?php foreach (array_intersect_key(campos_docente() + campos_acesso(), $alteracao['campos']) as $nome => $campo):
+<?php foreach (array_intersect_key(campos_docente() + campos_acesso() + campo_primeiro_acesso(), $alteracao['campos']) as $nome => $campo):
     ['anterior' => $anterior, 'novo' => $novo] = $alteracao['campos'][$nome]; ?>
                     <li><?= e($campo['rotulo']) ?>: de <del><?= e(texto_do_historico($campo, $anterior)) ?></del>
                         para <ins><?= e(texto_do_historico($campo, $novo)) ?></ins></li>
