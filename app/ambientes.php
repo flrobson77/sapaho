@@ -10,7 +10,8 @@ const TIPOS_AMBIENTE = [
         'Laboratório de Informática', 'Laboratório de Elétrica', 'Laboratório de Eletrônica', 'Laboratório de Automação',
         'Laboratório de CLP', 'Laboratório de Hidráulica e Pneumática', 'Laboratório de Robótica', 'Laboratório de Ciências da Natureza',
         'Laboratório de Matemática e Educação Matemática',
-        'Laboratório de Linguagens', 'Laboratório de Artes', 'Laboratório de Projetos e Prototipação', 'Laboratório Maker', 'Oficina',
+        'Laboratório de Linguagens', 'Laboratório de Artes', 'Laboratório de Desenho Técnico',
+        'Laboratório de Projetos e Prototipação', 'Laboratório Maker', 'Oficina',
     ],
     'Outros espaços'          => ['Quadra', 'Auditório', 'Biblioteca', 'Refeitório'],
 ];
