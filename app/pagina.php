@@ -48,7 +48,7 @@ function topo(string $titulo): void
 }
 
 /**
- * Itens do menu para esta pessoa: chave => [rótulo, página]. Esconder o item é só conforto;
+ * Itens do menu para esta pessoa: chave => [rótulo, página], ou [rótulo, itens do submenu]. Esconder o item é só conforto;
  * quem protege a página é o exigir_login() no início dela.
  */
 function itens_do_menu(array $usuario): array
@@ -58,7 +58,10 @@ function itens_do_menu(array $usuario): array
     ];
     if (e_gestao($usuario)) {
         $itens['cursos'] = ['Cursos', 'cursos.php'];
-        $itens['dashboard'] = ['Dashboard', 'dashboard.php'];
+        $itens['dashboard'] = ['Dashboard', [
+            'dashboard-docentes' => ['Docentes', 'dashboard.php'],
+            'dashboard-cursos'   => ['Cursos', 'dashboard-cursos.php'],
+        ]];
     }
     if (tem_perfil($usuario, PERFIS_DOCUMENTACAO)) {
         $itens['documentacao'] = ['Documentação', 'documentacao.php'];
@@ -85,12 +88,22 @@ function topo_interno(string $titulo, array $usuario, string $item = ''): void
         </form>
     </header>
     <nav id="menu" class="menu" aria-label="Principal">
-<?php foreach ($itens as $chave => [$rotulo, $pagina]): ?>
-        <a href="<?= e($pagina) ?>"<?= $chave === $item ? ' class="atual"' : '' ?>><?= e($rotulo) ?></a>
+<?php foreach ($itens as $chave => [$rotulo, $destino]): ?>
+<?php if (is_array($destino)): ?>
+        <div class="submenu" role="group" aria-labelledby="menu-<?= e($chave) ?>">
+            <span id="menu-<?= e($chave) ?>"><?= e($rotulo) ?></span>
+<?php foreach ($destino as $subchave => [$subrotulo, $pagina]) { link_do_menu($subrotulo, $pagina, $subchave === $item); } ?>
+        </div>
+<?php else: link_do_menu($rotulo, $destino, $chave === $item); endif; ?>
 <?php endforeach; ?>
     </nav>
     <main>
 <?php
+}
+
+function link_do_menu(string $rotulo, string $pagina, bool $atual): void
+{
+    echo '        <a href="' . e($pagina) . '"' . ($atual ? ' class="atual" aria-current="page"' : '') . '>' . e($rotulo) . "</a>\n";
 }
 
 function rodape(): void
