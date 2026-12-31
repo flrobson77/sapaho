@@ -17,7 +17,7 @@ if (!$gestao && ($_GET['id'] ?? '') !== (string) $usuario['id']) {
 $docente = docente_da_pagina($usuario, tem_perfil($usuario, PERFIS_ACESSO));
 $excluido = $docente['excluido_em'] !== null;
 $acesso = tem_perfil($usuario, PERFIS_ACESSO) ? buscar_acesso((int) $docente['id']) : null;
-$alteracoes = buscar_alteracoes((int) $docente['id']);
+$alteracoes = buscar_alteracoes('docente', (int) $docente['id']);
 
 $aviso = $_SESSION['aviso'] ?? null;
 unset($_SESSION['aviso']);
@@ -37,6 +37,10 @@ $calculados = [
 $substituto = substituto_de((int) $docente['id']);
 if ($substituto !== null) {
     $calculados['Vida funcional']['Substituto'] = $substituto['nome_guerra'];
+}
+$coordena = cursos_coordenados((int) $docente['id']);
+if ($coordena !== []) {
+    $calculados['Vida funcional']['Coordena'] = implode('; ', $coordena);
 }
 
 topo_interno($docente['nome_guerra'], $usuario, 'docentes');

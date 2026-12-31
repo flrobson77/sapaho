@@ -11,6 +11,7 @@ graph mer {
   "CÓDIGO DE ACESSO" [pos="9.9,-1.3!"]
   "ALTERAÇÃO" [pos="0,-4.4!"]
   "CAMPO ALTERADO" [pos="4.95,-4.4!", peripheries=2]
+  CURSO [pos="-4.6,-4.4!"]
   "TENTATIVA DE LOGIN" [pos="9.9,-4.4!"]
 
   node [shape=diamond, fillcolor="#FFF8E1", width=1.5, height=0.8, fontsize=12]
@@ -20,6 +21,8 @@ graph mer {
   recebe [pos="7,-1.3!"]
   sofre [pos="-1.2,-2.2!"]
   faz [pos="1.2,-2.2!"]
+  coordena [pos="-3.6,-2.2!"]
+  registra [pos="-2.3,-4.4!"]
   detalha [pos="2.3,-4.4!", peripheries=2]
 
   node [shape=ellipse, fillcolor="#FFFFFF", width=0.9, height=0.4, fontsize=12]
@@ -39,6 +42,11 @@ graph mer {
   k1 [label="campo (chave parcial)", pos="3.2,-5.6!"]
   k2 [label="anterior", pos="5.1,-5.8!"]
   k3 [label="novo", pos="6.3,-5.6!"]
+  r1 [label=<<u>id</u>>, pos="-6.7,-4.9!"]
+  r2 [label="código", pos="-6.1,-5.5!"]
+  r3 [label="descrição", pos="-5.1,-5.9!"]
+  r4 [label="modalidade", pos="-3.6,-5.5!"]
+  r5 [label="natureza", pos="-6.7,-4.1!"]
   t1 [label=<<u>id</u>>, pos="8.6,-5.6!"]
   t2 [label="e-mail digitado", pos="10,-5.8!"]
   t3 [label="IP", pos="11.4,-5.6!"]
@@ -49,6 +57,7 @@ graph mer {
   "CÓDIGO DE ACESSO" -- {c1 c2}
   "ALTERAÇÃO" -- {a1 a2 a3}
   "CAMPO ALTERADO" -- {k1 k2 k3}
+  CURSO -- {r1 r2 r3 r4 r5}
   "TENTATIVA DE LOGIN" -- {t1 t2 t3}
 
   // Participação (mínimo, máximo) ao lado de cada entidade
@@ -63,7 +72,11 @@ graph mer {
   n8 [label="(1,1)", pos="8.3,-1.1!"]
   n9 [label="(0,n)", pos="-0.75,-0.75!"]
   n10 [label="(0,n)", pos="0.75,-0.75!"]
-  n11 [label="(1,1)", pos="-0.95,-3.45!"]
+  n11 [label="(0,1)", pos="-0.95,-3.45!"]
+  n15 [label="(0,n)", pos="-1.75,-1.45!"]
+  n16 [label="(0,1)", pos="-4.45,-3.45!"]
+  n17 [label="(0,n)", pos="-3.45,-4.2!"]
+  n18 [label="(0,1)", pos="-1.15,-4.2!"]
   n12 [label="(1,1)", pos="0.95,-3.45!"]
   n13 [label="(0,n)", pos="1.15,-4.2!"]
   n14 [label="(1,1)", pos="3.5,-4.2!"]
@@ -75,6 +88,8 @@ graph mer {
   "USUÁRIO" -- acumula -- PERFIL
   "USUÁRIO" -- recebe -- "CÓDIGO DE ACESSO"
   DOCENTE -- sofre -- "ALTERAÇÃO"
+  DOCENTE -- coordena -- CURSO
+  CURSO -- registra -- "ALTERAÇÃO"
   DOCENTE -- faz -- "ALTERAÇÃO"
   "ALTERAÇÃO" -- detalha -- "CAMPO ALTERADO"
 }

@@ -8,10 +8,11 @@ Quem pode o quê, e a tela que dá e retira acesso.
 |---|---|---|---|---|---|
 | Ver a própria ficha | Sim | Sim | Sim | Sim | Sim |
 | Ver, incluir e alterar docentes | Não | Sim | Sim | Sim | Sim |
+| Ver, incluir e alterar cursos | Não | Sim | Sim | Sim | Sim |
 | Ver o dashboard | Não | Sim | Sim | Sim | Sim |
 | Indicar o titular de um substituto | Não | Sim | Sim | Sim | Sim |
 | Alterar perfis e dar acesso | Não | Não | Sim | Sim | Sim |
-| Excluir e restaurar docentes | Não | Não | Sim | Sim | Sim |
+| Excluir e restaurar docentes e cursos | Não | Não | Sim | Sim | Sim |
 | Ler a documentação e o diário | Não | Não | Não | Sim | Sim |
 | Ver e marcar docentes de teste | Não | Não | Não | Sim | Sim |
 

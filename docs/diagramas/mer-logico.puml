@@ -55,10 +55,23 @@ entity "codigos_acesso" as c {
   * expira_em : DATETIME
   usado_em : DATETIME
 }
-entity "alteracoes_docente" as a {
+entity "cursos" as cu {
   * **id** : INT <<PK>>
   --
-  * docente_id : INT <<FK>>
+  * codigo : VARCHAR(20) <<UQ>>
+  * descricao : VARCHAR(150)
+  * modalidade_ensino : VARCHAR(40)
+  * natureza_participacao : VARCHAR(40)
+  coordenador_id : INT <<FK>>
+  * criado_em : TIMESTAMP
+  * atualizado_em : TIMESTAMP
+  excluido_em : DATETIME
+}
+entity "alteracoes" as a {
+  * **id** : INT <<PK>>
+  --
+  docente_id : INT <<FK>>
+  curso_id : INT <<FK>>
   * autor_id : INT <<FK>>
   * acao : ENUM(Inclusão, Alteração, Exclusão, Restauração)
   * criado_em : DATETIME
@@ -81,7 +94,9 @@ d ||--o| u : docente_id
 d |o--o{ d : titular_id
 u ||--o{ p : docente_id
 u ||--o{ c : docente_id
-d ||--o{ a : docente_id
+d |o--o{ cu : coordenador_id
+d |o--o{ a : docente_id
 d ||--o{ a : autor_id
+cu |o--o{ a : curso_id
 a ||--o{ ac : alteracao_id
 @enduml

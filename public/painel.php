@@ -8,7 +8,7 @@ $usuario = exigir_login();
 
 // Cada docente vê o que mudou na própria ficha; os perfis de gestão, o que mudou em todas
 $gestao = e_gestao($usuario);
-$alteracoes = buscar_alteracoes($gestao ? null : (int) $usuario['id'], ULTIMAS_ALTERACOES, tem_perfil($usuario, PERFIS_TESTE));
+$alteracoes = buscar_alteracoes($gestao ? null : 'docente', (int) $usuario['id'], ULTIMAS_ALTERACOES, tem_perfil($usuario, PERFIS_TESTE));
 
 topo_interno('Início', $usuario);
 ?>
@@ -16,7 +16,7 @@ topo_interno('Início', $usuario);
         <p>Você entrou como <strong><?= e($usuario['email']) ?></strong>.</p>
         <p>Perfis: <?= e(implode(', ', $usuario['perfis'])) ?>.</p>
         <section class="ficha">
-            <h2><?= $gestao ? 'Últimas alterações nos docentes' : 'Últimas alterações na sua ficha' ?></h2>
+            <h2><?= $gestao ? 'Últimas alterações' : 'Últimas alterações na sua ficha' ?></h2>
 <?php mostrar_alteracoes($alteracoes, $gestao); ?>
         </section>
 <?php
