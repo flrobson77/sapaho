@@ -47,6 +47,12 @@ Exemplo: com 5 no turno 3 e o turno 2 vazio, a ficha mostra duas grades, a do tu
 
 O semestre vai de 2 a 12, e cada turno precisa começar depois do anterior. A quantidade de aulas, a duração, o intervalo e os dias são os mesmos em todos os turnos do curso.
 
+## Cursos EAD
+
+No curso presencial, o horário é o das aulas. No curso com natureza de participação EAD, a aula é agendada pelo docente, e o horário diz em quais dias e horas ele pode agendar. Os campos são os mesmos. A ficha avisa que a aula é agendada e mostra as quantidades por dia e por semana como o máximo.
+
+O agendamento em si ainda não existe no sistema. Ele depende da atribuição, que diz qual docente dá cada componente.
+
 No dashboard de cursos, Sem horário leva aos cursos em que falta o horário de algum período.
 
 ## Decisões
