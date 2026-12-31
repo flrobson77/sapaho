@@ -5,12 +5,20 @@ declare(strict_types=1);
 
 const DIAS_SEMANA = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];    // os mesmos do SET no banco
 
+// O código começa pelos minutos em sala, que são os da grade: ver minutos_em_sala()
+const DURACOES_AULA = [
+    '60'    => '60 minutos',
+    '50+10' => '60 minutos: 50 em sala e 10 em atividade em local de livre escolha',
+    '50'    => '50 minutos',
+];
+
 /** Campos do horário de um período. Os nomes são as colunas de curso_horarios. */
 function campos_do_periodo(): array
 {
     return [
         'aulas_dia'      => ['rotulo' => 'Aulas por dia', 'tipo' => 'number', 'minimo' => 1, 'maximo' => 12],
-        'duracao_aula'   => ['rotulo' => 'Duração da aula, em minutos', 'tipo' => 'number', 'minimo' => 30, 'maximo' => 120],
+        'duracao_aula'   => ['rotulo' => 'Duração da aula', 'opcoes' => DURACOES_AULA,
+                             'ajuda' => 'Com 50 em sala e 10 em local de livre escolha, a grade conta 50 minutos por aula.'],
         'hora_inicio'    => ['rotulo' => 'Hora da primeira aula', 'tipo' => 'time'],
         'intervalo'      => ['rotulo' => 'Intervalo, em minutos', 'tipo' => 'number', 'maximo' => 120, 'ajuda' => 'Use 0 se não há intervalo.'],
         'intervalo_apos' => ['rotulo' => 'Intervalo depois de qual aula', 'tipo' => 'number', 'minimo' => 1, 'maximo' => 11, 'opcional' => true,
@@ -80,7 +88,7 @@ function problemas_dos_horarios(array $periodos, array $dados): array
             $erros[$campo('intervalo_apos')] = 'Deixe vazio, ou informe a duração do intervalo.';
         } elseif ($depoisDe !== '' && (int) $depoisDe >= $valor('aulas_dia')) {
             $erros[$campo('intervalo_apos')] = 'O intervalo precisa vir antes da última aula.';
-        } elseif (minutos($dados[$campo('hora_inicio')]) + $valor('aulas_dia') * $valor('duracao_aula') + $valor('intervalo') >= 24 * 60) {
+        } elseif (minutos($dados[$campo('hora_inicio')]) + $valor('aulas_dia') * minutos_em_sala($dados[$campo('duracao_aula')]) + $valor('intervalo') >= 24 * 60) {
             $erros[$campo('hora_inicio')] = 'Com estes dados, a última aula passa da meia-noite.';
         }
     }
@@ -129,6 +137,12 @@ function minutos(string $hora): int
     return (int) $horas * 60 + (int) $minutos;
 }
 
+/** Minutos que a aula ocupa na grade: 60, 50+10 e 50 dão 60, 50 e 50. */
+function minutos_em_sala(string $duracao): int
+{
+    return (int) $duracao;    // o PHP lê até o primeiro caractere que não é número
+}
+
 /** As aulas de um dia, na ordem: lista de [nome, início, fim], com o intervalo no lugar dele. */
 function aulas_do_dia(array $horario): array
 {
@@ -140,7 +154,7 @@ function aulas_do_dia(array $horario): array
         $agora += $duracao;
     };
     for ($aula = 1; $aula <= $horario['aulas_dia']; $aula++) {
-        $acrescentar("{$aula}ª aula", (int) $horario['duracao_aula']);
+        $acrescentar("{$aula}ª aula", minutos_em_sala($horario['duracao_aula']));
         if ($aula === (int) $horario['intervalo_apos']) {
             $acrescentar('Intervalo', (int) $horario['intervalo']);
         }
