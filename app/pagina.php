@@ -132,7 +132,7 @@ function campo_formulario(string $nome, array $campo, string $valor, ?string $er
                             echo ' maxlength="' . (int) $campo['max'] . '"';
                         }
                         if (($campo['tipo'] ?? '') === 'number') {
-                            echo ' min="0" max="' . AULAS_MAXIMO . '"';
+                            echo ' min="' . (int) ($campo['minimo'] ?? 0) . '" max="' . (int) $campo['maximo'] . '"';
                         }
                         if ($sugestoes !== []) {
                             echo ' list="' . e($nome) . '-lista"';

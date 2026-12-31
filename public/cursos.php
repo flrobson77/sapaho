@@ -30,7 +30,7 @@ topo_interno($titulo, $usuario, 'cursos');
         <p><?= $excluidos ? 'Nenhum curso excluído.' : 'Nenhum curso cadastrado.' ?></p>
 <?php else: ?>
         <div class="lista cursos<?= $podeExcluir ? ' com-acao' : '' ?>">
-            <div class="lista-cabecalho" aria-hidden="true"><span>Descrição</span><span>Código</span><span>Modalidade</span><span>Natureza</span><span>Coordenador</span></div>
+            <div class="lista-cabecalho" aria-hidden="true"><span>Descrição</span><span>Código</span><span>Modalidade</span><span>Natureza</span><span>Vagas</span><span>Coordenador</span></div>
             <ul>
 <?php foreach ($cursos as $curso): ?>
                 <li><a class="linha" href="curso.php?id=<?= (int) $curso['id'] ?>">
@@ -38,6 +38,7 @@ topo_interno($titulo, $usuario, 'cursos');
                     <span><?= e($curso['codigo']) ?></span>
                     <span><?= e($curso['modalidade_ensino']) ?></span>
                     <span><?= e($curso['natureza_participacao']) ?></span>
+                    <span><b class="so-celular">Vagas:</b> <?= e((string) ($curso['vagas'] ?? '–')) ?></span>
                     <span><?php if ($curso['coordenador'] === null): ?><b class="alerta">Sem coordenador</b><?php
                         else: ?><b class="so-celular">Coordenador:</b> <?= e($curso['coordenador']) ?><?php
                             if ((int) $curso['coordenador_excluido'] === 1): ?> <b class="alerta">(excluído)</b><?php endif;

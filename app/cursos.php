@@ -7,6 +7,7 @@ const MODALIDADES_ENSINO = [
     'Técnico Integrado', 'Técnico Concomitante/Subsequente', 'Tecnologia', 'Licenciatura', 'Graduação', 'Bacharelado', 'Especialização',
 ];
 const NATUREZAS_PARTICIPACAO = ['Presencial', 'EAD'];
+const VAGAS_MAXIMO = 999;    // trava contra erro de digitação
 
 /** Campos da ficha e do formulário, com os nomes usados no SUAP. Os tamanhos repetem os da tabela (banco/08_cursos.sql). */
 function campos_curso(): array
@@ -16,6 +17,7 @@ function campos_curso(): array
         'descricao'             => ['rotulo' => 'Descrição', 'max' => 150],
         'modalidade_ensino'     => ['rotulo' => 'Modalidade de ensino', 'opcoes' => opcoes(...MODALIDADES_ENSINO)],
         'natureza_participacao' => ['rotulo' => 'Natureza de participação', 'opcoes' => opcoes(...NATUREZAS_PARTICIPACAO)],
+        'vagas'                 => ['rotulo' => 'Vagas ofertadas', 'tipo' => 'number', 'minimo' => 1, 'maximo' => VAGAS_MAXIMO, 'ajuda' => 'Em cada processo seletivo.'],
         'coordenador_id'        => ['rotulo' => 'Coordenador', 'opcoes' => nomes_docentes(), 'opcional' => true, 'vazio' => 'Sem coordenador',
                                     'ajuda' => 'Aparecem os docentes efetivos. Indicar aqui não muda o perfil de usuário da pessoa.'],
     ];
@@ -25,7 +27,7 @@ function campos_curso(): array
 function listar_cursos(bool $excluidos = false): array
 {
     return bd()->query(
-        'SELECT c.id, c.codigo, c.descricao, c.modalidade_ensino, c.natureza_participacao,
+        'SELECT c.id, c.codigo, c.descricao, c.modalidade_ensino, c.natureza_participacao, c.vagas,
                 d.nome_guerra AS coordenador, d.excluido_em IS NOT NULL AS coordenador_excluido
            FROM cursos c LEFT JOIN docentes d ON d.id = c.coordenador_id
           WHERE c.excluido_em IS ' . ($excluidos ? 'NOT NULL' : 'NULL') . '

@@ -12,6 +12,7 @@ O item Cursos, no menu, abre a lista. Dela se chega à ficha, à inclusão e à 
 | Descrição | Nome do curso, até 150 caracteres |
 | Modalidade de ensino | Técnico Integrado, Técnico Concomitante/Subsequente, Tecnologia, Licenciatura, Graduação, Bacharelado ou Especialização |
 | Natureza de participação | Presencial ou EAD |
+| Vagas ofertadas | Número inteiro de 1 a 999, em cada processo seletivo |
 | Coordenador | Um docente efetivo da lista; pode ficar vazio, e o curso aparece como "Sem coordenador" |
 
 Diretor, Administrador, Desenvolvedor e Coordenador consultam, incluem e alteram. Só os três primeiros excluem e restauram. O docente comum não vê o menu nem abre as páginas.
@@ -39,5 +40,6 @@ O curso aparece na ficha de quem o coordena. Se essa pessoa for excluída, a pá
 ## Arquivos
 
 - `banco/08_cursos.sql`: a tabela `cursos` e o histórico estendido.
+- `banco/09_vagas_cursos.sql`: a coluna das vagas. Fica vazia nos cursos cadastrados antes dela, até a próxima alteração, que a exige.
 - `app/cursos.php`: campos, consultas, gravação e exclusão.
 - `public/cursos.php`, `curso.php`, `curso-editar.php` e `curso-exclusao.php`: as telas.

@@ -35,8 +35,8 @@ function grupos_docente(): array
         ],
         'Carga de aulas' => [
             'regime' => ['rotulo' => 'Regime de trabalho', 'opcoes' => opcoes('20h', '40h', 'RDE')],
-            'la'     => ['rotulo' => 'LA (máximo de aulas)', 'tipo' => 'number'],
-            'ia'     => ['rotulo' => 'IA (aulas descontadas)', 'tipo' => 'number', 'padrao' => '0', 'ajuda' => 'AR, as aulas reais, é calculada: LA menos IA.'],
+            'la'     => ['rotulo' => 'LA (máximo de aulas)', 'tipo' => 'number', 'maximo' => AULAS_MAXIMO],
+            'ia'     => ['rotulo' => 'IA (aulas descontadas)', 'tipo' => 'number', 'maximo' => AULAS_MAXIMO, 'padrao' => '0', 'ajuda' => 'AR, as aulas reais, é calculada: LA menos IA.'],
         ],
         'Semestre' => [
             'atuando'        => ['rotulo' => 'Atuando no semestre', 'opcoes' => SIM_NAO, 'padrao' => '1'],
