@@ -7,8 +7,8 @@ declare(strict_types=1);
 const TIPOS_AMBIENTE = [
     'Salas de aula'  => ['Sala de aula'],
     'Laboratórios'   => [
-        'Laboratório de Informática', 'Laboratório de Eletrônica', 'Laboratório de Ciências da Natureza', 'Laboratório de Robótica',
-        'Laboratório de CLP', 'Laboratório de Linguagens', 'Laboratório de Artes', 'Laboratório Maker',
+        'Laboratório de Informática', 'Laboratório de Elétrica', 'Laboratório de Eletrônica', 'Laboratório de Automação',
+        'Laboratório de CLP', 'Laboratório de Robótica', 'Laboratório de Ciências da Natureza', 'Laboratório de Linguagens', 'Laboratório de Artes', 'Laboratório Maker',
     ],
     'Outros espaços' => ['Quadra', 'Auditório', 'Biblioteca', 'Refeitório'],    // podem não ter número de sala
 ];
