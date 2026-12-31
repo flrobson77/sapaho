@@ -96,7 +96,7 @@ a { color: var(--verde); }
 .conferencia .linha, .conferencia .lista-cabecalho { grid-template-columns: 3fr; grid-auto-flow: column; grid-auto-columns: 2fr; }
 .substitutos .linha, .substitutos .lista-cabecalho { grid-template-columns: 3fr 4fr 2fr 4fr 3fr; }
 .cursos .linha, .cursos .lista-cabecalho { grid-template-columns: 5fr 2.5fr 2fr 3fr 2.5fr 1.25fr 3fr; }
-.ambientes .linha, .ambientes .lista-cabecalho { grid-template-columns: 2fr 1fr 5fr; }
+.ambientes .linha, .ambientes .lista-cabecalho { grid-template-columns: 2fr 4fr 1.25fr 4fr; }
 .alerta { color: var(--erro); }
 .so-celular { display: none; }
 

@@ -1,46 +1,69 @@
 <?php
-// Cadastro de ambientes: as salas de aula e os laboratórios do campus.
+// Cadastro de ambientes: as salas de aula, os laboratórios e os outros espaços do campus.
 
 declare(strict_types=1);
 
-const TIPOS_AMBIENTE = ['Sala de aula' => 'Salas de aula', 'Laboratório' => 'Laboratórios'];    // valor gravado => plural, para a lista
+// Grupo na lista => tipos. Um tipo novo entra só aqui, sem script de banco.
+const TIPOS_AMBIENTE = [
+    'Salas de aula'  => ['Sala de aula'],
+    'Laboratórios'   => [
+        'Laboratório de Informática', 'Laboratório de Eletrônica', 'Laboratório de Ciências da Natureza', 'Laboratório de Robótica',
+        'Laboratório de CLP', 'Laboratório de Linguagens', 'Laboratório de Artes', 'Laboratório Maker',
+    ],
+    'Outros espaços' => ['Quadra', 'Auditório', 'Biblioteca', 'Refeitório'],    // podem não ter número de sala
+];
 const LUGARES_MAXIMO = 999;    // trava contra erro de digitação
 
-/** Campos da ficha e do formulário. Os tamanhos repetem os da tabela (banco/18). */
+/** Campos da ficha e do formulário. Os tamanhos repetem os da tabela (banco/18 e 19). */
 function campos_ambiente(): array
 {
     return [
-        'codigo'    => ['rotulo' => 'Sala', 'max' => 10, 'ajuda' => 'Letra do prédio e número da sala, por exemplo F1. Não pode repetir.'],
-        'tipo'      => ['rotulo' => 'Tipo', 'opcoes' => opcoes(...array_keys(TIPOS_AMBIENTE)),
-                        'ajuda' => 'A aula teórica usa sala de aula; a prática, laboratório.'],
-        'descricao' => ['rotulo' => 'Descrição', 'max' => 150, 'opcional' => true, 'ajuda' => 'Para que serve, por exemplo Laboratório de Redes. Pode ficar vazia.'],
+        'codigo'    => ['rotulo' => 'Sala', 'max' => 30,
+                        'ajuda' => 'Letra do prédio e número da sala, por exemplo F1. A quadra e outros espaços sem número entram pelo nome. Não pode repetir.'],
+        'tipo'      => ['rotulo' => 'Tipo de ambiente', 'opcoes' => opcoes(...array_merge(...array_values(TIPOS_AMBIENTE)))],
+        'descricao' => ['rotulo' => 'Descrição', 'max' => 150, 'opcional' => true, 'ajuda' => 'O que diferencia este ambiente. Pode ficar vazia.'],
         'lugares'   => ['rotulo' => 'Quantidade de lugares', 'tipo' => 'number', 'minimo' => 1, 'maximo' => LUGARES_MAXIMO,
                         'ajuda' => 'Quantos estudantes cabem.'],
     ];
 }
 
-/** Ambientes da lista ou, com $excluidos, os que saíram dela. F5 vem antes de F13. */
+/** Ambientes da lista ou, com $excluidos, os que saíram dela: grupo => ambientes, na ordem dos tipos e, em cada um, F5 antes de F13. */
 function listar_ambientes(bool $excluidos = false): array
 {
     $ambientes = bd()->query(
         'SELECT id, codigo, tipo, descricao, lugares FROM ambientes WHERE excluido_em IS ' . ($excluidos ? 'NOT NULL' : 'NULL')
     )->fetchAll();
-    usort($ambientes, fn(array $a, array $b): int => strnatcasecmp($a['codigo'], $b['codigo']));
-    return $ambientes;
+    $ordem = array_flip(array_keys(campos_ambiente()['tipo']['opcoes']));
+    usort($ambientes, fn(array $a, array $b): int =>
+        ($ordem[$a['tipo']] ?? -1) <=> ($ordem[$b['tipo']] ?? -1) ?: strnatcasecmp($a['codigo'], $b['codigo']));
+
+    $grupos = [];
+    foreach (TIPOS_AMBIENTE as $grupo => $tipos) {
+        // "Laboratório" era o único tipo de laboratório antes desta lista; fica com eles até alguém escolher o tipo
+        $grupos[$grupo] = array_filter($ambientes, fn(array $ambiente): bool =>
+            in_array($ambiente['tipo'], $tipos, true) || ($grupo === 'Laboratórios' && tipo_a_definir($ambiente)));
+    }
+    return array_filter($grupos);
 }
 
-/** Escreve o código sempre do mesmo jeito: "f 01" e "F-1" viram F1, para a mesma sala não entrar duas vezes. */
+/** Cadastrado como "Laboratório", sem dizer de quê. O formulário pede o tipo na próxima alteração. */
+function tipo_a_definir(array $ambiente): bool
+{
+    return $ambiente['tipo'] === 'Laboratório';
+}
+
+/** Escreve o código sempre do mesmo jeito: "f 01" e "F-1" viram F1, para a mesma sala não entrar duas vezes. O nome fica como está. */
 function codigo_do_ambiente(string $digitado): string
 {
-    $codigo = mb_strtoupper(str_replace([' ', '-'], '', $digitado));
-    return preg_replace('/^([A-Z])0+(?=\d)/', '$1', $codigo);
+    return preg_match('/^([a-z])[ -]?0*(\d+)$/iD', $digitado, $partes) ? strtoupper($partes[1]) . $partes[2] : $digitado;
 }
 
 /** Problemas por campo: os comuns e o formato do código. */
 function problemas_do_ambiente(array $dados): array
 {
     $erros = problemas_dos_campos(campos_ambiente(), $dados);
-    if (!isset($erros['codigo']) && !preg_match('/^[A-Z][1-9]\d{0,2}$/D', $dados['codigo'])) {
+    $aceitaNome = in_array($dados['tipo'], TIPOS_AMBIENTE['Outros espaços'], true);
+    if (!isset($erros['codigo']) && !$aceitaNome && !preg_match('/^[A-Z][1-9]\d{0,2}$/D', $dados['codigo'])) {
         $erros['codigo'] = 'Use a letra do prédio e o número da sala, como F1.';
     }
     return $erros;

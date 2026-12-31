@@ -89,7 +89,7 @@ entity "curso_horarios" as ch {
 entity "ambientes" as am {
   * **id** : INT <<PK>>
   --
-  * codigo : VARCHAR(10) <<UQ>>
+  * codigo : VARCHAR(30) <<UQ>>
   * tipo : VARCHAR(40)
   descricao : VARCHAR(150)
   * lugares : SMALLINT
