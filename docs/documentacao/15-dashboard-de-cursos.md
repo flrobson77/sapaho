@@ -8,7 +8,7 @@ O Dashboard, no menu, passou a ter dois itens: Docentes e Cursos. Diretor, Admin
 
 | Bloco | O que mostra |
 |---|---|
-| Números do topo | Cursos, cursos com oferta ativa, vagas por ano e cursos sem coordenador |
+| Números do topo | Cursos, cursos com oferta ativa, vagas por ano, cursos sem coordenador e cursos sem horário das aulas |
 | Lei de criação | A parte das vagas de cada tipo de curso, com um traço na referência de 50%, 20% e 30% |
 | Vagas por tipo de curso | A quantidade de vagas por ano em cada tipo |
 | Vagas por modalidade | A quantidade de vagas por ano em cada modalidade de ensino |

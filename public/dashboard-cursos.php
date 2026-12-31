@@ -39,6 +39,7 @@ topo_interno('Dashboard de cursos', $usuario, 'dashboard-cursos');
             <div><dt>Com oferta ativa</dt><dd><?= ligar('ofertados', $listas['ofertados'], (string) $ofertados) ?></dd></div>
             <div><dt>Vagas por ano</dt><dd><?= ligar('ofertados', $listas['ofertados'], (string) $vagas) ?></dd></div>
             <div><dt>Sem coordenador</dt><dd><?= ligar('sem-coordenador', $listas['sem-coordenador'], (string) contar($listas['sem-coordenador'])) ?></dd></div>
+            <div><dt>Sem horário</dt><dd><?= ligar('sem-horario', $listas['sem-horario'], (string) contar($listas['sem-horario'])) ?></dd></div>
         </dl>
         <p class="apoio">Vagas por ano: só cursos com oferta ativa. Na oferta semestral, as vagas de cada processo seletivo contam duas vezes.</p>
 <?php if (contar($incompletos) > 0): ?>

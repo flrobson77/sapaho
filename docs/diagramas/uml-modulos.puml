@@ -24,6 +24,11 @@ class "cursos" as cur <<utility>> {
   mudar_exclusao_curso(id, autor, excluir)
   coordenadores_disponiveis(coordenadorAtual)
 }
+class "horarios" as hor <<utility>> {
+  buscar_horarios(cursoId)
+  gravar_horarios(cursoId, dados, versao, autor)
+  aulas_do_dia(horario)
+}
 class "campos" as cam <<utility>> {
   campos_do_formulario(campos)
   problemas_dos_campos(campos, dados)
@@ -82,6 +87,10 @@ class "pagina" as pag <<utility>> {
   e(texto)
 }
 cur <..> his
+hor ..> cur
+hor <..> his
+hor ..> cam
+dac ..> hor
 cur ..> sub
 cur ..> cam
 doc ..> cam

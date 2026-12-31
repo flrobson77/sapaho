@@ -73,6 +73,17 @@ entity "cursos" as cu {
   * atualizado_em : TIMESTAMP
   excluido_em : DATETIME
 }
+entity "curso_horarios" as ch {
+  * **curso_id** : INT <<PK, FK>>
+  * **periodo** : VARCHAR(20) <<PK>>
+  --
+  * aulas_dia : TINYINT
+  * duracao_aula : TINYINT
+  * dias_semana : SET(Segunda, Terça, Quarta, Quinta, Sexta, Sábado)
+  * hora_inicio : TIME
+  * intervalo : TINYINT
+  intervalo_apos : TINYINT
+}
 entity "alteracoes" as a {
   * **id** : INT <<PK>>
   --
@@ -104,5 +115,6 @@ d |o--o{ cu : coordenador_id
 d |o--o{ a : docente_id
 d ||--o{ a : autor_id
 cu |o--o{ a : curso_id
+cu ||--o{ ch : curso_id
 a ||--o{ ac : alteracao_id
 @enduml

@@ -1,0 +1,56 @@
+# Horário das aulas
+
+Quantas aulas o curso tem por dia, em quais dias e a que horas, para cada período da oferta. É a base da grade de horários.
+
+## O que foi implementado
+
+A ficha do curso ganhou a parte Horário das aulas, e dela se chega ao formulário. Quem altera o curso altera o horário.
+
+| Campo | Regra |
+|---|---|
+| Aulas por dia | De 1 a 12 |
+| Duração da aula | De 30 a 120 minutos |
+| Hora da primeira aula | A última aula precisa terminar antes da meia-noite |
+| Intervalo | De 0 a 120 minutos; zero é sem intervalo |
+| Intervalo depois de qual aula | Obrigatório quando há intervalo, e antes da última aula |
+| Dias da semana com aula | Um ou mais, de segunda a sábado |
+
+A ficha mostra a hora de cada aula, calculada a partir desses dados, e o total de aulas por semana. É por ela que se confere o que foi digitado.
+
+Exemplo: 4 aulas de 50 minutos a partir das 19:00, com intervalo de 15 minutos depois da 2ª.
+
+| Aula | Horário |
+|---|---|
+| 1ª | 19:00 às 19:50 |
+| 2ª | 19:50 às 20:40 |
+| Intervalo | 20:40 às 20:55 |
+| 3ª | 20:55 às 21:45 |
+| 4ª | 21:45 às 22:35 |
+
+No dashboard de cursos, Sem horário leva aos cursos em que falta o horário de algum período.
+
+## Decisões
+
+| Decisão | Motivo |
+|---|---|
+| Um horário para cada período, e não um por curso | O mesmo curso pode ter 6 aulas de manhã e 4 à noite, com horas e intervalos diferentes |
+| Campo a mais: depois de qual aula é o intervalo | Sem ele não dá para calcular a hora das aulas. De manhã, o intervalo pode ser depois da 4ª; à noite, depois da 2ª |
+| A hora de cada aula não é gravada | É consequência dos outros campos. Gravada, poderia discordar deles |
+| Página separada da ficha do curso | O formulário do curso já tem onze campos, e o horário depende do período escolhido nele |
+
+## Como funciona
+
+- **Tabela própria:** `curso_horarios` tem uma linha por curso e período, e os dois juntos são a chave primária. No modelo conceitual, o horário é uma entidade fraca: só existe ligado a um curso.
+- **Período desmarcado:** o horário dele deixa de aparecer, mas fica no banco e volta se o período for marcado de novo.
+- **Histórico:** as mudanças entram no histórico do curso, com o período ao lado do campo.
+- **Duas pessoas no mesmo horário:** a segunda gravação é recusada com aviso, como na ficha do curso. O mesmo acontece se os períodos do curso mudaram nesse meio tempo.
+
+## Limite atual
+
+O horário é igual em todos os dias marcados. Um curso com número diferente de aulas em algum dia, como no sábado, ainda não cabe no cadastro.
+
+## Arquivos
+
+- `banco/15_horarios_cursos.sql`: a tabela.
+- `app/horarios.php`: campos, validação, gravação e o cálculo das horas.
+- `public/curso-horario.php`: o formulário. A grade aparece em `public/curso.php`.

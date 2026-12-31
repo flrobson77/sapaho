@@ -21,6 +21,7 @@ const COLUNAS_CURSOS = [
     'vagas_ano'             => 'Vagas por ano',
     'coordenador'           => 'Coordenador',
     'falta'                 => 'Falta informar',
+    'sem_horario'           => 'Períodos sem horário',
 ];
 
 /**
@@ -32,6 +33,7 @@ function listas_de_cursos(): array
     $cursos = bd()->query(
         "SELECT c.id, c.descricao, c.tipo_curso, c.modalidade_ensino, c.natureza_participacao, c.periodo_oferta,
                 c.tipo_oferta, c.situacao_oferta, c.vagas,
+                (SELECT GROUP_CONCAT(h.periodo) FROM curso_horarios h WHERE h.curso_id = c.id) AS horarios,
                 IF(d.excluido_em IS NULL, d.nome_guerra, NULL) AS coordenador
            FROM cursos c LEFT JOIN docentes d ON d.id = c.coordenador_id
           WHERE c.excluido_em IS NULL
@@ -40,6 +42,8 @@ function listas_de_cursos(): array
     foreach ($cursos as &$curso) {
         $falta = array_filter(['tipo_curso', 'tipo_oferta', 'situacao_oferta', 'vagas'], fn(string $coluna): bool => $curso[$coluna] === null);
         $curso['falta'] = implode(', ', array_map(fn(string $coluna): string => campos_curso()[$coluna]['rotulo'], $falta));
+        $curso['sem_horario'] = $curso['periodo_oferta'] === null ? 'Período não informado'
+            : implode(', ', array_diff(periodos_do_curso($curso), explode(',', $curso['horarios'] ?? '')));
         $curso['vagas_ano'] = (int) $curso['vagas'] * (OFERTAS_POR_ANO[$curso['tipo_oferta']] ?? 0);
     }
     unset($curso);
@@ -60,6 +64,7 @@ function listas_de_cursos(): array
     $criar('todos', 'Cursos', 'totais', ['tipo_curso', 'modalidade_ensino', 'situacao_oferta', 'coordenador'], fn(): bool => true);
     $criar('ofertados', 'Cursos com oferta ativa', 'totais', ['tipo_curso', ...$vagas], $ofertado);
     $criar('sem-coordenador', 'Cursos sem coordenador', 'totais', ['tipo_curso', 'modalidade_ensino', 'situacao_oferta'], fn(array $c): bool => $c['coordenador'] === null);
+    $criar('sem-horario', 'Cursos sem horário das aulas', 'totais', ['modalidade_ensino', 'situacao_oferta', 'sem_horario'], fn(array $c): bool => $c['sem_horario'] !== '');
     $criar('incompletos', 'Cursos com dados a completar', 'totais', ['modalidade_ensino', 'falta'], fn(array $c): bool => $c['falta'] !== '');
 
     foreach (TIPOS_CURSO as $tipo) {
