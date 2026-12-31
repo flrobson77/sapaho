@@ -51,7 +51,7 @@ O total de aulas segue a planilha e soma o AR de todos, mesmo de quem não está
 
 ## Como funciona
 
-`listas_do_dashboard()`, em `app/dashboard.php`, faz uma só consulta e separa os docentes em listas. O dashboard de cursos usa a mesma ideia e as mesmas funções de contagem, link e barra. O número na tela é o tamanho da lista, ou a soma das aulas dela. A página de conferência, `dashboard-lista.php`, mostra a mesma lista. Como número e nomes têm a mesma origem, não podem divergir. É o princípio da fonte única da verdade.
+`listas_do_dashboard()`, em `app/dashboard.php`, faz uma só consulta e separa os docentes em listas. Os dashboards de cursos e de ambientes usam a mesma ideia e as mesmas funções de contagem, link e barra. O número na tela é o tamanho da lista, ou a soma das aulas dela. A página de conferência, `dashboard-lista.php`, mostra a mesma lista. Como número e nomes têm a mesma origem, não podem divergir. É o princípio da fonte única da verdade.
 
 A lista pedida no endereço precisa ser uma das que essa função criou. Qualquer outro valor responde 404 e nunca chega ao SQL.
 

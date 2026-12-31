@@ -60,8 +60,9 @@ function itens_do_menu(array $usuario): array
         $itens['cursos'] = ['Cursos', 'cursos.php'];
         $itens['ambientes'] = ['Salas e laboratórios', 'ambientes.php'];
         $itens['dashboard'] = ['Dashboard', [
-            'dashboard-docentes' => ['Docentes', 'dashboard.php'],
-            'dashboard-cursos'   => ['Cursos', 'dashboard-cursos.php'],
+            'dashboard-docentes'  => ['Docentes', 'dashboard.php'],
+            'dashboard-cursos'    => ['Cursos', 'dashboard-cursos.php'],
+            'dashboard-ambientes' => ['Ambientes', 'dashboard-ambientes.php'],
         ]];
     }
     if (tem_perfil($usuario, PERFIS_DOCUMENTACAO)) {
