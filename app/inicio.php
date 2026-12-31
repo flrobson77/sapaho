@@ -30,6 +30,7 @@ require __DIR__ . '/substitutos.php';
 require __DIR__ . '/documentacao.php';
 require __DIR__ . '/dashboard.php';
 require __DIR__ . '/dashboard-cursos.php';
+require __DIR__ . '/dashboard-ambientes.php';
 
 set_exception_handler(function (Throwable $erro): void {
     error_log('SAPAHO: ' . $erro->getMessage() . ' em ' . $erro->getFile() . ':' . $erro->getLine());

@@ -134,6 +134,7 @@ a { color: var(--verde); }
 .dados th:nth-child(3) { width: 4.5rem; }
 .areas th:first-child { width: 38%; }
 .vagas th:first-child { width: 14rem; }
+.espacos th:nth-child(3) { width: 6rem; }
 .lei th:nth-child(3) { width: 7rem; }
 .lei th:nth-child(4) { width: 9rem; }
 .lei b { min-width: 3.5rem; }

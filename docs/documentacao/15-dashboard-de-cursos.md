@@ -46,7 +46,7 @@ A conta é uma referência para a gestão, e não a apuração oficial, por dois
 
 - `app/dashboard-cursos.php`: as listas, os mínimos da lei em `MINIMOS_LEGAIS` e quantas vezes por ano cada oferta conta, em `OFERTAS_POR_ANO`.
 - `public/dashboard-cursos.php` e `public/dashboard-cursos-lista.php`: o dashboard e a conferência.
-- `app/dashboard.php`: o que os dois dashboards têm em comum.
+- `app/dashboard.php`: o que os dashboards têm em comum.
 - `app/pagina.php`: o submenu.
 
 Não há script de banco: tudo é calculado a partir do cadastro.
