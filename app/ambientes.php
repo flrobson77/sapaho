@@ -5,13 +5,15 @@ declare(strict_types=1);
 
 // Grupo na lista => tipos. Um tipo novo entra só aqui, sem script de banco.
 const TIPOS_AMBIENTE = [
-    'Salas de aula'  => ['Sala de aula'],
-    'Laboratórios'   => [
+    'Salas de aula'           => ['Sala de aula'],
+    'Laboratórios e oficinas' => [
         'Laboratório de Informática', 'Laboratório de Elétrica', 'Laboratório de Eletrônica', 'Laboratório de Automação',
-        'Laboratório de CLP', 'Laboratório de Robótica', 'Laboratório de Ciências da Natureza', 'Laboratório de Linguagens', 'Laboratório de Artes', 'Laboratório Maker',
+        'Laboratório de CLP', 'Laboratório de Robótica', 'Laboratório de Ciências da Natureza',
+        'Laboratório de Linguagens', 'Laboratório de Artes', 'Laboratório de Projetos e Prototipação', 'Laboratório Maker', 'Oficina',
     ],
-    'Outros espaços' => ['Quadra', 'Auditório', 'Biblioteca', 'Refeitório'],    // podem não ter número de sala
+    'Outros espaços'          => ['Quadra', 'Auditório', 'Biblioteca', 'Refeitório'],
 ];
+const TIPOS_SEM_NUMERO = ['Oficina', ...TIPOS_AMBIENTE['Outros espaços']];    // podem entrar pelo nome
 const LUGARES_MAXIMO = 999;    // trava contra erro de digitação
 
 /** Campos da ficha e do formulário. Os tamanhos repetem os da tabela (banco/18 e 19). */
@@ -41,7 +43,7 @@ function listar_ambientes(bool $excluidos = false): array
     foreach (TIPOS_AMBIENTE as $grupo => $tipos) {
         // "Laboratório" era o único tipo de laboratório antes desta lista; fica com eles até alguém escolher o tipo
         $grupos[$grupo] = array_filter($ambientes, fn(array $ambiente): bool =>
-            in_array($ambiente['tipo'], $tipos, true) || ($grupo === 'Laboratórios' && tipo_a_definir($ambiente)));
+            in_array($ambiente['tipo'], $tipos, true) || ($grupo === 'Laboratórios e oficinas' && tipo_a_definir($ambiente)));
     }
     return array_filter($grupos);
 }
@@ -62,7 +64,7 @@ function codigo_do_ambiente(string $digitado): string
 function problemas_do_ambiente(array $dados): array
 {
     $erros = problemas_dos_campos(campos_ambiente(), $dados);
-    $aceitaNome = in_array($dados['tipo'], TIPOS_AMBIENTE['Outros espaços'], true);
+    $aceitaNome = in_array($dados['tipo'], TIPOS_SEM_NUMERO, true);
     if (!isset($erros['codigo']) && !$aceitaNome && !preg_match('/^[A-Z][1-9]\d{0,2}$/D', $dados['codigo'])) {
         $erros['codigo'] = 'Use a letra do prédio e o número da sala, como F1.';
     }

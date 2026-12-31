@@ -4,19 +4,19 @@ Os ambientes do campus, com a quantidade de lugares, para depois dizer onde cada
 
 ## O que foi implementado
 
-O item Salas e laboratórios, no menu, abre a lista, separada em salas de aula, laboratórios e outros espaços. Dela se chega à ficha, à inclusão e à alteração, como nos cursos.
+O item Salas e laboratórios, no menu, abre a lista, separada em salas de aula, laboratórios e oficinas, e outros espaços. Dela se chega à ficha, à inclusão e à alteração, como nos cursos.
 
 | Campo | Regra |
 |---|---|
-| Sala | Letra do prédio e número da sala, como F1, sem repetir. Quadra, auditório, biblioteca e refeitório podem entrar pelo nome |
-| Tipo de ambiente | Um dos quinze tipos abaixo |
+| Sala | Letra do prédio e número da sala, como F1, sem repetir. Oficina, quadra, auditório, biblioteca e refeitório podem entrar pelo nome |
+| Tipo de ambiente | Um dos dezessete tipos abaixo |
 | Descrição | O que diferencia o ambiente, até 150 caracteres. Pode ficar vazia |
 | Quantidade de lugares | Quantos estudantes cabem, de 1 a 999 |
 
 | Grupo na lista | Tipos |
 |---|---|
 | Salas de aula | Sala de aula |
-| Laboratórios | Informática, Elétrica, Eletrônica, Automação, CLP, Robótica, Ciências da Natureza, Linguagens, Artes e Maker |
+| Laboratórios e oficinas | Laboratórios de Informática, Elétrica, Eletrônica, Automação, CLP, Robótica, Ciências da Natureza, Linguagens, Artes, Projetos e Prototipação, e Maker; Oficina |
 | Outros espaços | Quadra, Auditório, Biblioteca e Refeitório |
 
 Na primeira versão havia só o tipo Laboratório. Quem foi cadastrado assim continua na lista, com o aviso "Escolher o tipo", e o formulário pede o tipo na próxima alteração.
