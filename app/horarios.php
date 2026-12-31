@@ -63,6 +63,12 @@ function periodos_do_curso(array $curso): array
     return array_filter(explode(',', $curso['periodo_oferta'] ?? ''));
 }
 
+/** No curso EAD, o horário diz quando pode haver aula; quem marca cada uma é o docente. */
+function aula_agendada(array $curso): bool
+{
+    return $curso['natureza_participacao'] === 'EAD';
+}
+
 /** Horários gravados: período => colunas. Pode haver o de um período que a ficha deixou de marcar. */
 function buscar_horarios(int $cursoId): array
 {

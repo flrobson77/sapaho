@@ -40,6 +40,9 @@ topo_interno($titulo, $usuario, 'cursos');
         <p>O curso ainda não tem período da oferta. <a href="curso-editar.php?id=<?= $id ?>">Informe o período</a> antes do horário.</p>
 <?php else: ?>
         <?php mensagem($erros['geral'] ?? ($erros === [] ? null : 'Nada foi gravado. Confira os campos marcados.')); ?>
+<?php if (aula_agendada($curso)): ?>
+        <p>Curso EAD: informe os dias e horários em que o docente pode agendar as aulas.</p>
+<?php endif; ?>
         <form method="post" class="formulario">
             <?= campo_csrf() ?>
             <input type="hidden" name="versao" value="<?= e($versao) ?>">

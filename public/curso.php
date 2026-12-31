@@ -39,6 +39,9 @@ topo_interno($curso['descricao'], $usuario, 'cursos');
         <section class="ficha" id="horario">
             <h2>Horário das aulas</h2>
 <?php $horarios = buscar_horarios($id); ?>
+<?php if (aula_agendada($curso)): ?>
+            <p>Curso EAD: o docente agenda as aulas nos dias e horários abaixo.</p>
+<?php endif; ?>
             <div class="quadros">
 <?php foreach (periodos_do_curso($curso) as $periodo): $horario = $horarios[$periodo] ?? null; ?>
                 <div>
@@ -47,7 +50,7 @@ topo_interno($curso['descricao'], $usuario, 'cursos');
                     <p>Horário ainda não informado.</p>
 <?php else: ?>
                     <p><?= e(mostrar_campo(campos_do_periodo($periodo)['dias_semana'], $horario['dias_semana'])) ?>.
-                        <?= (int) $horario['aulas_dia'] === 1 ? '1 aula' : (int) $horario['aulas_dia'] . ' aulas' ?> por dia, <?= aulas_por_semana($horario) ?> por semana.</p>
+                        <?= aula_agendada($curso) ? 'Até ' : '' ?><?= (int) $horario['aulas_dia'] === 1 ? '1 aula' : (int) $horario['aulas_dia'] . ' aulas' ?> por dia, <?= aulas_por_semana($horario) ?> por semana.</p>
                     <p>Aula de <?= e(mostrar_campo(campos_do_periodo($periodo)['duracao_aula'], $horario['duracao_aula'])) ?>.<?=
                         $horario['duracao_aula'] === '50+10' ? ' A grade abaixo conta os 50 minutos em sala.' : '' ?></p>
 <?php foreach (turnos_do_horario($horario) as [$turno, $doTurno]): ?>
