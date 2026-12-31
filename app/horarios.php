@@ -12,10 +12,14 @@ const DURACOES_AULA = [
     '50'    => '50 minutos',
 ];
 
+// O curso integral começa à tarde, no turno 1, e pode passar para estes: turno => hora da primeira aula
+const TURNOS_SEGUINTES = [2 => '16:15', 3 => '19:00'];
+const SEMESTRES_MAXIMO = 12;
+
 /** Campos do horário de um período. Os nomes são as colunas de curso_horarios. */
-function campos_do_periodo(): array
+function campos_do_periodo(string $periodo): array
 {
-    return [
+    $campos = [
         'aulas_dia'      => ['rotulo' => 'Aulas por dia', 'tipo' => 'number', 'minimo' => 1, 'maximo' => 12],
         'duracao_aula'   => ['rotulo' => 'Duração da aula', 'opcoes' => DURACOES_AULA,
                              'ajuda' => 'Com 50 em sala e 10 em local de livre escolha, a grade conta 50 minutos por aula.'],
@@ -25,6 +29,17 @@ function campos_do_periodo(): array
                              'ajuda' => 'Por exemplo, 2 para o intervalo entre a 2ª e a 3ª aula.'],
         'dias_semana'    => ['rotulo' => 'Dias da semana com aula', 'opcoes' => opcoes(...DIAS_SEMANA), 'varias' => true],
     ];
+    if ($periodo === 'Integral') {
+        $campos['hora_inicio']['ajuda'] = 'A do 1º semestre. O turno 1 começa às 14:20.';
+        foreach (TURNOS_SEGUINTES as $turno => $hora) {
+            $campos["semestre_turno$turno"] = [
+                'rotulo' => "Semestre em que passa para o turno $turno ($hora)", 'tipo' => 'number',
+                'minimo' => 2, 'maximo' => SEMESTRES_MAXIMO, 'opcional' => true,
+                'ajuda' => "Deixe vazio se o curso não passa pelo turno $turno.",
+            ];
+        }
+    }
+    return $campos;
 }
 
 /** Os mesmos campos com o período no nome, como aulas_dia_Noturno, para o formulário e o histórico do curso. */
@@ -32,7 +47,7 @@ function campos_dos_horarios(array $periodos, bool $periodoNoRotulo = false): ar
 {
     $campos = [];
     foreach ($periodos as $periodo) {
-        foreach (campos_do_periodo() as $nome => $campo) {
+        foreach (campos_do_periodo($periodo) as $nome => $campo) {
             if ($periodoNoRotulo) {
                 $campo['rotulo'] .= " ($periodo)";
             }
@@ -52,7 +67,8 @@ function periodos_do_curso(array $curso): array
 function buscar_horarios(int $cursoId): array
 {
     $consulta = bd()->prepare(
-        "SELECT periodo, aulas_dia, duracao_aula, TIME_FORMAT(hora_inicio, '%H:%i') AS hora_inicio, intervalo, intervalo_apos, dias_semana
+        "SELECT periodo, aulas_dia, duracao_aula, TIME_FORMAT(hora_inicio, '%H:%i') AS hora_inicio, intervalo, intervalo_apos, dias_semana,
+                semestre_turno2, semestre_turno3
            FROM curso_horarios WHERE curso_id = ?"
     );
     $consulta->execute([$cursoId]);
@@ -64,7 +80,7 @@ function dados_dos_horarios(array $periodos, array $horarios): array
 {
     $dados = [];
     foreach ($periodos as $periodo) {
-        foreach (campos_do_periodo() as $nome => $_) {
+        foreach (campos_do_periodo($periodo) as $nome => $_) {
             $dados["{$nome}_$periodo"] = $horarios[$periodo][$nome] ?? null;
         }
     }
@@ -82,15 +98,40 @@ function problemas_dos_horarios(array $periodos, array $dados): array
             continue;
         }
         $depoisDe = $dados[$campo('intervalo_apos')];
+        $fim = fn(string $inicio): int => minutos($inicio) + $valor('aulas_dia') * minutos_em_sala($dados[$campo('duracao_aula')]) + $valor('intervalo');
         if ($valor('intervalo') > 0 && $depoisDe === '') {
             $erros[$campo('intervalo_apos')] = 'Diga depois de qual aula é o intervalo.';
         } elseif ($valor('intervalo') === 0 && $depoisDe !== '') {
             $erros[$campo('intervalo_apos')] = 'Deixe vazio, ou informe a duração do intervalo.';
         } elseif ($depoisDe !== '' && (int) $depoisDe >= $valor('aulas_dia')) {
             $erros[$campo('intervalo_apos')] = 'O intervalo precisa vir antes da última aula.';
-        } elseif (minutos($dados[$campo('hora_inicio')]) + $valor('aulas_dia') * minutos_em_sala($dados[$campo('duracao_aula')]) + $valor('intervalo') >= 24 * 60) {
+        } elseif ($fim($dados[$campo('hora_inicio')]) >= 24 * 60) {
             $erros[$campo('hora_inicio')] = 'Com estes dados, a última aula passa da meia-noite.';
+        } elseif ($periodo === 'Integral') {
+            $erros += problemas_dos_turnos($dados, $fim);
         }
+    }
+    return $erros;
+}
+
+/** Cada turno do Integral vem depois do anterior, no semestre e na hora. $fim dá o minuto em que o dia termina, a partir da hora de início. */
+function problemas_dos_turnos(array $dados, Closure $fim): array
+{
+    $erros = [];
+    $semestreAnterior = 1;
+    foreach (TURNOS_SEGUINTES as $turno => $hora) {
+        $campo = "semestre_turno{$turno}_Integral";
+        if ($dados[$campo] === '') {
+            continue;
+        }
+        if ((int) $dados[$campo] <= $semestreAnterior) {
+            $erros[$campo] = "O turno $turno precisa começar depois do {$semestreAnterior}º semestre, quando começa o turno anterior.";
+        } elseif (minutos($dados['hora_inicio_Integral']) >= minutos($hora)) {
+            $erros[$campo] = "O turno $turno começa às $hora, e a primeira aula do 1º semestre precisa ser antes disso.";
+        } elseif ($fim($hora) >= 24 * 60) {
+            $erros[$campo] = "No turno $turno, a última aula passaria da meia-noite.";
+        }
+        $semestreAnterior = (int) $dados[$campo];
     }
     return $erros;
 }
@@ -113,13 +154,12 @@ function gravar_horarios(int $cursoId, array $dados, string $versao, array $auto
             return 'Outra pessoa alterou o horário ou os períodos deste curso enquanto você editava, e nada foi gravado. Abra o curso de novo para ver os dados atuais.';
         }
 
-        $colunas = array_keys(campos_do_periodo());
-        $grava = $bd->prepare(
-            'REPLACE INTO curso_horarios (curso_id, periodo, ' . implode(', ', $colunas) . ')
-             VALUES (?, ?' . str_repeat(', ?', count($colunas)) . ')'
-        );
         foreach ($periodos as $periodo) {
-            $grava->execute([$cursoId, $periodo, ...array_map(fn(string $coluna): ?string => $dados["{$coluna}_$periodo"], $colunas)]);
+            $colunas = array_keys(campos_do_periodo($periodo));
+            $bd->prepare(
+                'REPLACE INTO curso_horarios (curso_id, periodo, ' . implode(', ', $colunas) . ')
+                 VALUES (?, ?' . str_repeat(', ?', count($colunas)) . ')'
+            )->execute([$cursoId, $periodo, ...array_map(fn(string $coluna): ?string => $dados["{$coluna}_$periodo"], $colunas)]);
         }
         registrar_alteracao('curso', $cursoId, (int) $autor['id'], 'Alteração', $campos, $antes, dados_dos_horarios($periodos, buscar_horarios($cursoId)));
         $bd->commit();
@@ -141,6 +181,33 @@ function minutos(string $hora): int
 function minutos_em_sala(string $duracao): int
 {
     return (int) $duracao;    // o PHP lê até o primeiro caractere que não é número
+}
+
+/** Os turnos por que o curso passa: lista de [título, horário]. O título é null quando o horário vale para o curso todo. */
+function turnos_do_horario(array $horario): array
+{
+    $inicios = [1 => [1, $horario['hora_inicio']]];    // turno => [semestre em que começa, hora da primeira aula]
+    foreach (TURNOS_SEGUINTES as $turno => $hora) {
+        if ($horario["semestre_turno$turno"] !== null) {
+            $inicios[$turno] = [(int) $horario["semestre_turno$turno"], $hora];
+        }
+    }
+    if (count($inicios) === 1) {
+        return [[null, $horario]];
+    }
+
+    $turnos = [];
+    $seguinte = null;    // semestre em que começa o turno seguinte; por isso a volta é do último para o primeiro
+    foreach (array_reverse($inicios, true) as $turno => [$semestre, $hora]) {
+        $quando = match (true) {
+            $seguinte === null          => "a partir do {$semestre}º semestre",
+            $seguinte === $semestre + 1 => "no {$semestre}º semestre",
+            default                     => "do {$semestre}º ao " . ($seguinte - 1) . 'º semestre',
+        };
+        array_unshift($turnos, ["Turno $turno, $quando", ['hora_inicio' => $hora] + $horario]);
+        $seguinte = $semestre;
+    }
+    return $turnos;
 }
 
 /** As aulas de um dia, na ordem: lista de [nome, início, fim], com o intervalo no lugar dele. */

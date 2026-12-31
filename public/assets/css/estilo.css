@@ -124,6 +124,7 @@ a { color: var(--verde); }
 .numeros dd { margin: 0; font-size: 2.25rem; font-weight: 700; line-height: 1.2; }
 .quadros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.5rem 3rem; align-items: start; }
 .dados { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.dados + .dados { margin-top: 1.5rem; }
 .dados caption { padding-bottom: .35rem; font-weight: 600; text-align: left; }
 .dados th, .dados td { padding: .4rem .75rem .4rem 0; text-align: left; border-bottom: 1px solid var(--linha); }
 .dados th[scope=col] { font-size: .9rem; font-weight: 400; color: var(--apoio); }
