@@ -13,7 +13,7 @@ O item Cursos, no menu, abre a lista. Dela se chega à ficha, à inclusão e à 
 | Apelido | Nome curto pelo qual o curso é conhecido no campus, até 30 caracteres, sem repetir |
 | Modalidade de ensino | Técnico Integrado, Técnico Concomitante/Subsequente, Tecnologia, Licenciatura, Graduação, Bacharelado ou Especialização |
 | Natureza de participação | Presencial ou EAD |
-| Período da oferta | Um ou mais: Matutino, Vespertino, Diurno, Noturno e EAD |
+| Período da oferta | Um ou mais: Matutino, Vespertino e Noturno. Nos cursos EAD, é o período dos encontros |
 | Tipo de oferta | Semestral ou Anual |
 | Vagas ofertadas | Número inteiro de 1 a 999, em cada processo seletivo |
 | Coordenador | Um docente efetivo da lista; pode ficar vazio, e o curso aparece como "Sem coordenador" |
@@ -41,6 +41,7 @@ O curso aparece na ficha de quem o coordena. Se essa pessoa for excluída, a pá
 | Código e apelido de um curso excluído continuam reservados | Evita dois cursos iguais se o antigo for restaurado |
 | O apelido não repete | É ele que vai identificar o curso na atribuição, como a sigla faz na planilha |
 | O período aceita mais de uma opção | O mesmo curso pode ter turmas em períodos diferentes, por exemplo quando muda de turno e as turmas antigas terminam no anterior |
+| EAD é natureza de participação, e não período | Há cursos EAD com encontros à tarde e outros à noite. São duas informações, cada uma no seu campo |
 | O período é do tipo SET do MySQL, e não uma tabela à parte | São poucas opções, que quase não mudam, e o banco recusa qualquer outra. Uma opção nova exige script de banco e a mesma mudança em `PERIODOS_OFERTA`. Se cada período precisar de dados próprios, como vagas, passa a ser uma tabela |
 
 ## Arquivos
@@ -48,5 +49,6 @@ O curso aparece na ficha de quem o coordena. Se essa pessoa for excluída, a pá
 - `banco/08_cursos.sql`: a tabela `cursos` e o histórico estendido.
 - `banco/09_vagas_cursos.sql`: a coluna das vagas. Fica vazia nos cursos cadastrados antes dela, até a próxima alteração, que a exige.
 - `banco/10_oferta_cursos.sql`: as colunas do apelido, do período e do tipo de oferta, também vazias nos cursos já cadastrados.
+- `banco/11_periodos_cursos.sql`: retira Diurno e EAD dos períodos. Nos cursos já cadastrados, Diurno vira Matutino, e o período que era só EAD fica vazio.
 - `app/cursos.php`: campos, consultas, gravação e exclusão.
 - `public/cursos.php`, `curso.php`, `curso-editar.php` e `curso-exclusao.php`: as telas.
