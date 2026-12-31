@@ -106,6 +106,9 @@ a { color: var(--verde); }
 .ficha dt { font-size: .9rem; color: var(--apoio); }
 .ficha dd { margin: 0; overflow-wrap: anywhere; }
 
+.ficha h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
+.ficha .intervalo { color: var(--apoio); background: var(--fundo); }
+
 .historico { margin: 0; padding: 0; list-style: none; }
 .historico > li { padding: .75rem 0; border-bottom: 1px solid var(--linha); overflow-wrap: anywhere; }
 .historico > li:last-child { border-bottom: 0; }

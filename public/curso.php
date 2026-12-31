@@ -36,6 +36,31 @@ topo_interno($curso['descricao'], $usuario, 'cursos');
 <?php endforeach; ?>
             </dl>
         </section>
+        <section class="ficha" id="horario">
+            <h2>Horário das aulas</h2>
+<?php $horarios = buscar_horarios($id); ?>
+            <div class="quadros">
+<?php foreach (periodos_do_curso($curso) as $periodo): $horario = $horarios[$periodo] ?? null; ?>
+                <div>
+                    <h3><?= e($periodo) ?></h3>
+<?php if ($horario === null): ?>
+                    <p>Horário ainda não informado.</p>
+<?php else: ?>
+                    <p><?= e(mostrar_campo(campos_do_periodo()['dias_semana'], $horario['dias_semana'])) ?>.
+                        <?= (int) $horario['aulas_dia'] === 1 ? '1 aula' : (int) $horario['aulas_dia'] . ' aulas' ?> de <?= (int) $horario['duracao_aula'] ?> minutos por dia, <?= aulas_por_semana($horario) ?> por semana.</p>
+                    <table class="dados">
+<?php foreach (aulas_do_dia($horario) as [$nome, $inicio, $fim]): ?>
+                        <tr<?= $nome === 'Intervalo' ? ' class="intervalo"' : '' ?>><th scope="row"><?= $nome ?></th><td><?= $inicio ?> às <?= $fim ?></td></tr>
+<?php endforeach; ?>
+                    </table>
+<?php endif; ?>
+                </div>
+<?php endforeach; ?>
+            </div>
+<?php if (!$excluido): ?>
+            <p><a href="curso-horario.php?id=<?= $id ?>"><?= $horarios === [] ? 'Informar horário' : 'Alterar horário' ?></a></p>
+<?php endif; ?>
+        </section>
         <section class="ficha">
             <h2>Histórico de alterações</h2>
 <?php mostrar_alteracoes(buscar_alteracoes('curso', $id), false); ?>

@@ -1,0 +1,155 @@
+<?php
+// Horário das aulas de cada curso, um para cada período da oferta.
+
+declare(strict_types=1);
+
+const DIAS_SEMANA = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];    // os mesmos do SET no banco
+
+/** Campos do horário de um período. Os nomes são as colunas de curso_horarios. */
+function campos_do_periodo(): array
+{
+    return [
+        'aulas_dia'      => ['rotulo' => 'Aulas por dia', 'tipo' => 'number', 'minimo' => 1, 'maximo' => 12],
+        'duracao_aula'   => ['rotulo' => 'Duração da aula, em minutos', 'tipo' => 'number', 'minimo' => 30, 'maximo' => 120],
+        'hora_inicio'    => ['rotulo' => 'Hora da primeira aula', 'tipo' => 'time'],
+        'intervalo'      => ['rotulo' => 'Intervalo, em minutos', 'tipo' => 'number', 'maximo' => 120, 'ajuda' => 'Use 0 se não há intervalo.'],
+        'intervalo_apos' => ['rotulo' => 'Intervalo depois de qual aula', 'tipo' => 'number', 'minimo' => 1, 'maximo' => 11, 'opcional' => true,
+                             'ajuda' => 'Por exemplo, 2 para o intervalo entre a 2ª e a 3ª aula.'],
+        'dias_semana'    => ['rotulo' => 'Dias da semana com aula', 'opcoes' => opcoes(...DIAS_SEMANA), 'varias' => true],
+    ];
+}
+
+/** Os mesmos campos com o período no nome, como aulas_dia_Noturno, para o formulário e o histórico do curso. */
+function campos_dos_horarios(array $periodos, bool $periodoNoRotulo = false): array
+{
+    $campos = [];
+    foreach ($periodos as $periodo) {
+        foreach (campos_do_periodo() as $nome => $campo) {
+            if ($periodoNoRotulo) {
+                $campo['rotulo'] .= " ($periodo)";
+            }
+            $campos["{$nome}_$periodo"] = $campo;
+        }
+    }
+    return $campos;
+}
+
+/** Períodos marcados na ficha do curso. */
+function periodos_do_curso(array $curso): array
+{
+    return array_filter(explode(',', $curso['periodo_oferta'] ?? ''));
+}
+
+/** Horários gravados: período => colunas. Pode haver o de um período que a ficha deixou de marcar. */
+function buscar_horarios(int $cursoId): array
+{
+    $consulta = bd()->prepare(
+        "SELECT periodo, aulas_dia, duracao_aula, TIME_FORMAT(hora_inicio, '%H:%i') AS hora_inicio, intervalo, intervalo_apos, dias_semana
+           FROM curso_horarios WHERE curso_id = ?"
+    );
+    $consulta->execute([$cursoId]);
+    return $consulta->fetchAll(PDO::FETCH_UNIQUE);
+}
+
+/** Horários no formato de campos_dos_horarios(), com null no que ainda não foi informado. */
+function dados_dos_horarios(array $periodos, array $horarios): array
+{
+    $dados = [];
+    foreach ($periodos as $periodo) {
+        foreach (campos_do_periodo() as $nome => $_) {
+            $dados["{$nome}_$periodo"] = $horarios[$periodo][$nome] ?? null;
+        }
+    }
+    return $dados;
+}
+
+/** Problemas por campo: os de cada campo e os que dependem de mais de um. */
+function problemas_dos_horarios(array $periodos, array $dados): array
+{
+    $erros = problemas_dos_campos(campos_dos_horarios($periodos), $dados);
+    foreach ($periodos as $periodo) {
+        $campo = fn(string $nome): string => "{$nome}_$periodo";
+        $valor = fn(string $nome): int => (int) $dados[$campo($nome)];
+        if (array_intersect_key($erros, campos_dos_horarios([$periodo])) !== []) {
+            continue;
+        }
+        $depoisDe = $dados[$campo('intervalo_apos')];
+        if ($valor('intervalo') > 0 && $depoisDe === '') {
+            $erros[$campo('intervalo_apos')] = 'Diga depois de qual aula é o intervalo.';
+        } elseif ($valor('intervalo') === 0 && $depoisDe !== '') {
+            $erros[$campo('intervalo_apos')] = 'Deixe vazio, ou informe a duração do intervalo.';
+        } elseif ($depoisDe !== '' && (int) $depoisDe >= $valor('aulas_dia')) {
+            $erros[$campo('intervalo_apos')] = 'O intervalo precisa vir antes da última aula.';
+        } elseif (minutos($dados[$campo('hora_inicio')]) + $valor('aulas_dia') * $valor('duracao_aula') + $valor('intervalo') >= 24 * 60) {
+            $erros[$campo('hora_inicio')] = 'Com estes dados, a última aula passa da meia-noite.';
+        }
+    }
+    return $erros;
+}
+
+/** Grava os horários dos períodos do curso, com histórico. Devolve o problema, ou null se gravou. */
+function gravar_horarios(int $cursoId, array $dados, string $versao, array $autor): ?string
+{
+    $dados = array_map(fn(string $valor): ?string => $valor === '' ? null : $valor, $dados);
+    $bd = bd();
+    $bd->beginTransaction();
+    try {
+        // A trava na linha do curso vale também para os horários dele
+        $curso = travar_curso($cursoId);
+        $periodos = $curso === null ? [] : periodos_do_curso($curso);
+        $campos = campos_dos_horarios($periodos);
+        $antes = dados_dos_horarios($periodos, buscar_horarios($cursoId));
+        if ($curso === null || $curso['excluido_em'] !== null || array_keys($campos) !== array_keys($dados)
+            || !hash_equals(versao_dos_campos($campos, $antes), $versao)) {
+            $bd->rollBack();
+            return 'Outra pessoa alterou o horário ou os períodos deste curso enquanto você editava, e nada foi gravado. Abra o curso de novo para ver os dados atuais.';
+        }
+
+        $colunas = array_keys(campos_do_periodo());
+        $grava = $bd->prepare(
+            'REPLACE INTO curso_horarios (curso_id, periodo, ' . implode(', ', $colunas) . ')
+             VALUES (?, ?' . str_repeat(', ?', count($colunas)) . ')'
+        );
+        foreach ($periodos as $periodo) {
+            $grava->execute([$cursoId, $periodo, ...array_map(fn(string $coluna): ?string => $dados["{$coluna}_$periodo"], $colunas)]);
+        }
+        registrar_alteracao('curso', $cursoId, (int) $autor['id'], 'Alteração', $campos, $antes, dados_dos_horarios($periodos, buscar_horarios($cursoId)));
+        $bd->commit();
+        return null;
+    } catch (Throwable $erro) {
+        $bd->rollBack();
+        throw $erro;
+    }
+}
+
+/** Hora no formato 19:00 em minutos desde a meia-noite. */
+function minutos(string $hora): int
+{
+    [$horas, $minutos] = explode(':', $hora);
+    return (int) $horas * 60 + (int) $minutos;
+}
+
+/** As aulas de um dia, na ordem: lista de [nome, início, fim], com o intervalo no lugar dele. */
+function aulas_do_dia(array $horario): array
+{
+    $agora = minutos($horario['hora_inicio']);
+    $partes = [];
+    $acrescentar = function (string $nome, int $duracao) use (&$agora, &$partes): void {
+        $hora = fn(int $minutos): string => sprintf('%02d:%02d', intdiv($minutos, 60), $minutos % 60);
+        $partes[] = [$nome, $hora($agora), $hora($agora + $duracao)];
+        $agora += $duracao;
+    };
+    for ($aula = 1; $aula <= $horario['aulas_dia']; $aula++) {
+        $acrescentar("{$aula}ª aula", (int) $horario['duracao_aula']);
+        if ($aula === (int) $horario['intervalo_apos']) {
+            $acrescentar('Intervalo', (int) $horario['intervalo']);
+        }
+    }
+    return $partes;
+}
+
+/** Quantas aulas por semana cada turma tem neste horário. */
+function aulas_por_semana(array $horario): int
+{
+    return $horario['aulas_dia'] * count(explode(',', $horario['dias_semana']));
+}

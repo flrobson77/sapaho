@@ -20,7 +20,7 @@ Exemplo de leitura: um docente pode ter nenhuma ou uma conta, (0,1), e todo usu�
 
 ## Modelo lógico
 
-São as oito tabelas como existem no banco, com colunas, tipos e chaves, na notação pé de galinha.
+São as nove tabelas como existem no banco, com colunas, tipos e chaves, na notação pé de galinha.
 
 ![Modelo lógico com as tabelas do banco](../diagramas/mer-logico.svg)
 
@@ -34,6 +34,7 @@ As chaves `id` e as que apontam para elas são INT UNSIGNED. A visão `vw_docent
 - **Acumula**, de muitos para muitos, virou a tabela `usuario_perfis`. Perfil não tem tabela própria: a lista é fixa e está no ENUM.
 - **Substitui** virou `titular_id`, que aponta para a própria tabela. É um autorrelacionamento.
 - **Coordena** virou `coordenador_id`, em `cursos`. Um docente pode coordenar vários cursos, e um curso pode estar sem coordenador.
+- **Segue** virou a tabela `curso_horarios`, com a chave formada pelo curso e pelo período. Cada curso tem um horário por período da oferta.
 - **Sofre e faz** são duas chaves estrangeiras para `docentes`: de quem é a ficha e quem gravou. **Registra** é a mesma ideia para o curso, em `curso_id`. Cada alteração é de um docente ou de um curso, nunca dos dois.
 - **Tentativa de login** não se liga a ninguém de propósito, porque o e-mail digitado pode não existir.
 

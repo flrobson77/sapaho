@@ -74,7 +74,7 @@ function buscar_alteracoes(?string $alvo, ?int $alvoId, ?int $limite = null, boo
 /** Campos que o histórico de um docente ou de um curso sabe mostrar. */
 function campos_do_historico(bool $curso): array
 {
-    return $curso ? campos_curso() : campos_docente() + campos_acesso() + campo_primeiro_acesso();
+    return $curso ? campos_curso() + campos_dos_horarios(PERIODOS_OFERTA, true) : campos_docente() + campos_acesso() + campo_primeiro_acesso();
 }
 
 /** Mostra a lista de alterações. $comNome diz de quem é cada uma, quando a lista é de vários. */

@@ -43,6 +43,7 @@ function problemas_dos_campos(array $campos, array $dados): array
             ($campo['tipo'] ?? '') === 'number' => numero_no_limite($valor, $campo)
                 ? null : 'Use um número inteiro de ' . ($campo['minimo'] ?? 0) . " a {$campo['maximo']}.",
             ($campo['tipo'] ?? '') === 'date'   => data_valida($valor) ? null : 'Confira a data.',
+            ($campo['tipo'] ?? '') === 'time'   => preg_match('/^([01]\d|2[0-3]):[0-5]\d$/D', $valor) ? null : 'Confira a hora.',
             mb_strlen($valor) > $campo['max']   => "Use até {$campo['max']} caracteres.",
             ($campo['tipo'] ?? '') === 'email'  => email_valido($valor) ? null : 'Confira o e-mail.',
             default                          => null,
