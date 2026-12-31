@@ -62,6 +62,7 @@ entity "cursos" as cu {
   * descricao : VARCHAR(150)
   * modalidade_ensino : VARCHAR(40)
   * natureza_participacao : VARCHAR(40)
+  vagas : SMALLINT
   coordenador_id : INT <<FK>>
   * criado_em : TIMESTAMP
   * atualizado_em : TIMESTAMP

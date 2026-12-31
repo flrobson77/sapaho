@@ -32,8 +32,8 @@ function problemas_dos_campos(array $campos, array $dados): array
         $erro = match (true) {
             $valor === ''                    => isset($campo['opcional']) ? null : 'Preencha este campo.',
             isset($campo['opcoes'])          => isset($campo['opcoes'][$valor]) ? null : 'Escolha uma das opções.',
-            ($campo['tipo'] ?? '') === 'number' => ctype_digit($valor) && strlen($valor) <= 2 && (int) $valor <= AULAS_MAXIMO
-                ? null : 'Use um número inteiro de 0 a ' . AULAS_MAXIMO . '.',
+            ($campo['tipo'] ?? '') === 'number' => numero_no_limite($valor, $campo)
+                ? null : 'Use um número inteiro de ' . ($campo['minimo'] ?? 0) . " a {$campo['maximo']}.",
             ($campo['tipo'] ?? '') === 'date'   => data_valida($valor) ? null : 'Confira a data.',
             mb_strlen($valor) > $campo['max']   => "Use até {$campo['max']} caracteres.",
             ($campo['tipo'] ?? '') === 'email'  => email_valido($valor) ? null : 'Confira o e-mail.',
@@ -44,6 +44,12 @@ function problemas_dos_campos(array $campos, array $dados): array
         }
     }
     return $erros;
+}
+
+function numero_no_limite(string $texto, array $campo): bool
+{
+    return ctype_digit($texto) && strlen($texto) <= strlen((string) $campo['maximo'])
+        && (int) $texto >= ($campo['minimo'] ?? 0) && (int) $texto <= $campo['maximo'];
 }
 
 function data_valida(string $texto): bool
