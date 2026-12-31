@@ -64,7 +64,7 @@ entity "cursos" as cu {
   tipo_curso : VARCHAR(40)
   * modalidade_ensino : VARCHAR(40)
   * natureza_participacao : VARCHAR(40)
-  periodo_oferta : SET(Matutino, Vespertino, Noturno)
+  periodo_oferta : SET(Matutino, Vespertino, Noturno, Integral)
   tipo_oferta : VARCHAR(20)
   situacao_oferta : VARCHAR(20)
   vagas : SMALLINT

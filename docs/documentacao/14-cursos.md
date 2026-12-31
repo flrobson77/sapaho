@@ -14,7 +14,7 @@ O item Cursos, no menu, abre a lista. Dela se chega à ficha, à inclusão e à 
 | Tipo de curso | Educação Básica, Licenciatura ou Outros. Vai agrupar os cursos nas estatísticas |
 | Modalidade de ensino | Técnico Integrado, Técnico Concomitante/Subsequente, Tecnologia, Licenciatura, Graduação, Bacharelado ou Especialização |
 | Natureza de participação | Presencial ou EAD |
-| Período da oferta | Um ou mais: Matutino, Vespertino e Noturno. Nos cursos EAD, é o período dos encontros |
+| Período da oferta | Um ou mais: Matutino, Vespertino, Noturno e Integral. Nos cursos EAD, é o período dos encontros |
 | Tipo de oferta | Semestral ou Anual |
 | Situação da oferta | Ativo, Em extinção ou Pausado. A lista destaca as duas últimas |
 | Vagas ofertadas | Número inteiro de 0 a 999, em cada processo seletivo. Zero é para o curso que não abre vagas novas |
@@ -56,5 +56,6 @@ O curso aparece na ficha de quem o coordena. Se essa pessoa for excluída, a pá
 - `banco/11_periodos_cursos.sql`: retira Diurno e EAD dos períodos. Nos cursos já cadastrados, Diurno vira Matutino, e o período que era só EAD fica vazio.
 - `banco/12_tipo_de_curso.sql`: a coluna do tipo de curso, vazia nos cursos já cadastrados.
 - `banco/13_situacao_da_oferta.sql`: a coluna da situação, vazia nos cursos já cadastrados.
+- `banco/14_periodo_integral.sql`: acrescenta Integral aos períodos.
 - `app/cursos.php`: campos, consultas, gravação e exclusão.
 - `public/cursos.php`, `curso.php`, `curso-editar.php` e `curso-exclusao.php`: as telas.

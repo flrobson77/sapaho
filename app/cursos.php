@@ -8,12 +8,12 @@ const MODALIDADES_ENSINO = [
     'Técnico Integrado', 'Técnico Concomitante/Subsequente', 'Tecnologia', 'Licenciatura', 'Graduação', 'Bacharelado', 'Especialização',
 ];
 const NATUREZAS_PARTICIPACAO = ['Presencial', 'EAD'];
-const PERIODOS_OFERTA = ['Matutino', 'Vespertino', 'Noturno'];    // os mesmos do SET no banco
+const PERIODOS_OFERTA = ['Matutino', 'Vespertino', 'Noturno', 'Integral'];    // os mesmos do SET no banco
 const TIPOS_OFERTA = ['Semestral', 'Anual'];
 const SITUACOES_OFERTA = ['Ativo', 'Em extinção', 'Pausado'];
 const VAGAS_MAXIMO = 999;    // trava contra erro de digitação
 
-/** Campos da ficha e do formulário, com os nomes usados no SUAP. Os tamanhos repetem os da tabela (banco/08 a 13). */
+/** Campos da ficha e do formulário, com os nomes usados no SUAP. Os tamanhos repetem os da tabela (banco/08 a 14). */
 function campos_curso(): array
 {
     return [
