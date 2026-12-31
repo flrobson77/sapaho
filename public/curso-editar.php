@@ -6,7 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/../app/inicio.php';
 
 $usuario = exigir_login(...PERFIS_GESTAO);
-$curso = isset($_GET['id']) ? curso_da_pagina($usuario) : null;
+$curso = isset($_GET['id']) ? registro_da_pagina('curso', $usuario) : null;
 $id = $curso === null ? null : (int) $curso['id'];
 
 $campos = campos_curso();

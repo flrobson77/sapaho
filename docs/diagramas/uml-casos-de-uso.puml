@@ -20,9 +20,10 @@ rectangle SAPAHO {
   usecase "Incluir e alterar docente" as u6
   usecase "Indicar o titular\nde um substituto" as u7
   usecase "Consultar, incluir\ne alterar curso" as u14
+  usecase "Consultar, incluir\ne alterar sala\nou laboratório" as u15
   usecase "Ver o dashboard e\nconferir os números" as u8
   usecase "Alterar acesso e perfis" as u9
-  usecase "Excluir e restaurar\ndocente ou curso" as u10
+  usecase "Excluir e restaurar\ndocente, curso,\nsala ou laboratório" as u10
   usecase "Ler documentação e diário" as u11
   usecase "Ver e marcar\ndocentes de teste" as u12
   usecase "Registrar no histórico" as u13
@@ -34,6 +35,7 @@ u4 .> u3 : <<extend>>
 coo --> u5
 coo --> u6
 coo --> u14
+coo --> u15
 coo --> u8
 u7 .> u6 : <<extend>>
 dir --> u9
@@ -44,6 +46,7 @@ dev --> u11
 dev --> u12
 u6 .> u13 : <<include>>
 u14 .> u13 : <<include>>
+u15 .> u13 : <<include>>
 u9 .> u13 : <<include>>
 u10 .> u13 : <<include>>
 @enduml

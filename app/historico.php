@@ -1,15 +1,15 @@
 <?php
-// Histórico de alterações dos docentes e dos cursos: gravação, consulta e exibição.
+// Histórico de alterações dos docentes, dos cursos e dos ambientes: gravação, consulta e exibição.
 
 declare(strict_types=1);
 
 const ULTIMAS_ALTERACOES = 10;    // quantas a página inicial mostra
 
 // O que tem histórico: a coluna em alteracoes que aponta para ele. Tipo novo entra aqui e em campos_do_historico().
-const ALVOS_HISTORICO = ['docente' => 'docente_id', 'curso' => 'curso_id'];
+const ALVOS_HISTORICO = ['docente' => 'docente_id', 'curso' => 'curso_id', 'ambiente' => 'ambiente_id'];
 
 /**
- * Registra a gravação. $alvo é uma chave de ALVOS_HISTORICO, e $alvoId, o id do docente ou do curso.
+ * Registra a gravação. $alvo é uma chave de ALVOS_HISTORICO, e $alvoId, o id do docente, do curso ou do ambiente.
  * Chame dentro da mesma transação que mudou os dados: assim ou as duas
  * coisas ficam gravadas, ou nenhuma. $campos diz o que comparar.
  * Uma alteração que não mudou nada não é registrada; na inclusão, $antes é null e só a ação fica.
@@ -41,11 +41,13 @@ function registrar_alteracao(string $alvo, int $alvoId, int $autorId, string $ac
 function buscar_alteracoes(?string $alvo, ?int $alvoId, ?int $limite = null, bool $comTeste = false): array
 {
     $consulta = bd()->prepare(
-        'SELECT a.id, a.docente_id, a.curso_id, a.acao, a.criado_em, q.nome_guerra AS autor,
-                COALESCE(d.nome_guerra, c.descricao) AS nome, COALESCE(d.excluido_em, c.excluido_em) AS excluido_em
+        'SELECT a.id, a.docente_id, a.curso_id, a.ambiente_id, a.acao, a.criado_em, q.nome_guerra AS autor,
+                COALESCE(d.nome_guerra, c.descricao, s.codigo) AS nome,
+                COALESCE(d.excluido_em, c.excluido_em, s.excluido_em) AS excluido_em
            FROM alteracoes a
            LEFT JOIN docentes d ON d.id = a.docente_id
            LEFT JOIN cursos c ON c.id = a.curso_id
+           LEFT JOIN ambientes s ON s.id = a.ambiente_id
            JOIN docentes q ON q.id = a.autor_id'
         . ($alvo !== null ? ' WHERE a.' . ALVOS_HISTORICO[$alvo] . ' = ?' : ($comTeste ? '' : ' WHERE (d.id IS NULL OR d.teste = 0)'))
         . ' ORDER BY a.id DESC'
@@ -71,10 +73,14 @@ function buscar_alteracoes(?string $alvo, ?int $alvoId, ?int $limite = null, boo
     return $alteracoes;
 }
 
-/** Campos que o histórico de um docente ou de um curso sabe mostrar. */
-function campos_do_historico(bool $curso): array
+/** Campos que o histórico sabe mostrar, para cada chave de ALVOS_HISTORICO. */
+function campos_do_historico(string $alvo): array
 {
-    return $curso ? campos_curso() + campos_dos_horarios(PERIODOS_OFERTA, true) : campos_docente() + campos_acesso() + campo_primeiro_acesso();
+    return match ($alvo) {
+        'docente'  => campos_docente() + campos_acesso() + campo_primeiro_acesso(),
+        'curso'    => campos_curso() + campos_dos_horarios(PERIODOS_OFERTA, true),
+        'ambiente' => campos_ambiente(),
+    };
 }
 
 /** Mostra a lista de alterações. $comNome diz de quem é cada uma, quando a lista é de vários. */
@@ -86,8 +92,9 @@ function mostrar_alteracoes(array $alteracoes, bool $comNome): void
     }
     echo "        <ol class=\"historico\">\n";
     foreach ($alteracoes as $alteracao) {
-        $curso = $alteracao['curso_id'] !== null;
-        $pagina = $curso ? "curso.php?id={$alteracao['curso_id']}" : "docente.php?id={$alteracao['docente_id']}";
+        // Só uma das colunas está preenchida, e a página da ficha tem o nome do alvo
+        $alvo = array_key_first(array_filter(ALVOS_HISTORICO, fn(string $coluna): bool => $alteracao[$coluna] !== null));
+        $pagina = "$alvo.php?id=" . $alteracao[ALVOS_HISTORICO[$alvo]];
         $quando = date('d/m/Y \à\s H:i', strtotime($alteracao['criado_em']));
         ?>
             <li>
@@ -97,7 +104,7 @@ function mostrar_alteracoes(array $alteracoes, bool $comNome): void
                     <time datetime="<?= e($alteracao['criado_em']) ?>"><?= e($quando) ?></time></p>
 <?php if ($alteracao['campos'] !== []): ?>
                 <ul>
-<?php foreach (array_intersect_key(campos_do_historico($curso), $alteracao['campos']) as $nome => $campo):
+<?php foreach (array_intersect_key(campos_do_historico($alvo), $alteracao['campos']) as $nome => $campo):
     ['anterior' => $anterior, 'novo' => $novo] = $alteracao['campos'][$nome]; ?>
                     <li><?= e($campo['rotulo']) ?>: de <del><?= e(texto_do_historico($campo, $anterior)) ?></del>
                         para <ins><?= e(texto_do_historico($campo, $novo)) ?></ins></li>

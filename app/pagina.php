@@ -58,6 +58,7 @@ function itens_do_menu(array $usuario): array
     ];
     if (e_gestao($usuario)) {
         $itens['cursos'] = ['Cursos', 'cursos.php'];
+        $itens['ambientes'] = ['Salas e laboratórios', 'ambientes.php'];
         $itens['dashboard'] = ['Dashboard', [
             'dashboard-docentes' => ['Docentes', 'dashboard.php'],
             'dashboard-cursos'   => ['Cursos', 'dashboard-cursos.php'],

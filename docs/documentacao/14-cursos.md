@@ -57,5 +57,6 @@ O curso aparece na ficha de quem o coordena. Se essa pessoa for excluída, a pá
 - `banco/12_tipo_de_curso.sql`: a coluna do tipo de curso, vazia nos cursos já cadastrados.
 - `banco/13_situacao_da_oferta.sql`: a coluna da situação, vazia nos cursos já cadastrados.
 - `banco/14_periodo_integral.sql`: acrescenta Integral aos períodos.
-- `app/cursos.php`: campos, consultas, gravação e exclusão.
+- `app/cursos.php`: campos, consultas e gravação.
+- `app/cadastros.php`: a gravação, a exclusão e a restauração, comuns aos cadastros.
 - `public/cursos.php`, `curso.php`, `curso-editar.php` e `curso-exclusao.php`: as telas.

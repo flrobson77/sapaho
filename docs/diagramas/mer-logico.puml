@@ -86,11 +86,23 @@ entity "curso_horarios" as ch {
   semestre_turno2 : TINYINT
   semestre_turno3 : TINYINT
 }
+entity "ambientes" as am {
+  * **id** : INT <<PK>>
+  --
+  * codigo : VARCHAR(10) <<UQ>>
+  * tipo : VARCHAR(40)
+  descricao : VARCHAR(150)
+  * lugares : SMALLINT
+  * criado_em : TIMESTAMP
+  * atualizado_em : TIMESTAMP
+  excluido_em : DATETIME
+}
 entity "alteracoes" as a {
   * **id** : INT <<PK>>
   --
   docente_id : INT <<FK>>
   curso_id : INT <<FK>>
+  ambiente_id : INT <<FK>>
   * autor_id : INT <<FK>>
   * acao : ENUM(Inclusão, Alteração, Exclusão, Restauração)
   * criado_em : DATETIME
@@ -117,6 +129,7 @@ d |o--o{ cu : coordenador_id
 d |o--o{ a : docente_id
 d ||--o{ a : autor_id
 cu |o--o{ a : curso_id
+am |o--o{ a : ambiente_id
 cu ||--o{ ch : curso_id
 a ||--o{ ac : alteracao_id
 @enduml
