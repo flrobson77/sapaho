@@ -10,8 +10,11 @@ O item Cursos, no menu, abre a lista. Dela se chega à ficha, à inclusão e à 
 |---|---|
 | Código | O mesmo do SUAP, até 20 caracteres, sem repetir |
 | Descrição | Nome do curso, até 150 caracteres |
+| Apelido | Nome curto pelo qual o curso é conhecido no campus, até 30 caracteres, sem repetir |
 | Modalidade de ensino | Técnico Integrado, Técnico Concomitante/Subsequente, Tecnologia, Licenciatura, Graduação, Bacharelado ou Especialização |
 | Natureza de participação | Presencial ou EAD |
+| Período da oferta | Um ou mais: Matutino, Vespertino, Diurno, Noturno e EAD |
+| Tipo de oferta | Semestral ou Anual |
 | Vagas ofertadas | Número inteiro de 1 a 999, em cada processo seletivo |
 | Coordenador | Um docente efetivo da lista; pode ficar vazio, e o curso aparece como "Sem coordenador" |
 
@@ -33,13 +36,17 @@ O curso aparece na ficha de quem o coordena. Se essa pessoa for excluída, a pá
 
 | Decisão | Motivo |
 |---|---|
-| Modalidade e natureza são texto no banco, com a lista em `app/cursos.php` | Nos docentes elas são ENUM. Aqui a lista pode mudar para acompanhar o SUAP, e assim basta atualizar o código, sem script de banco |
+| Modalidade, natureza e tipo de oferta são texto no banco, com a lista em `app/cursos.php` | Nos docentes elas são ENUM. Aqui a lista pode mudar para acompanhar o SUAP, e assim basta atualizar o código, sem script de banco |
 | Leitura e validação de formulário saíram de `app/docentes.php` para `app/campos.php` | O curso usa as mesmas regras, sem copiar código |
-| O código que já foi de um curso excluído continua reservado | Evita dois cursos com o mesmo código se o antigo for restaurado |
+| Código e apelido de um curso excluído continuam reservados | Evita dois cursos iguais se o antigo for restaurado |
+| O apelido não repete | É ele que vai identificar o curso na atribuição, como a sigla faz na planilha |
+| O período aceita mais de uma opção | O mesmo curso pode ter turmas em períodos diferentes, por exemplo quando muda de turno e as turmas antigas terminam no anterior |
+| O período é do tipo SET do MySQL, e não uma tabela à parte | São poucas opções, que quase não mudam, e o banco recusa qualquer outra. Uma opção nova exige script de banco e a mesma mudança em `PERIODOS_OFERTA`. Se cada período precisar de dados próprios, como vagas, passa a ser uma tabela |
 
 ## Arquivos
 
 - `banco/08_cursos.sql`: a tabela `cursos` e o histórico estendido.
 - `banco/09_vagas_cursos.sql`: a coluna das vagas. Fica vazia nos cursos cadastrados antes dela, até a próxima alteração, que a exige.
+- `banco/10_oferta_cursos.sql`: as colunas do apelido, do período e do tipo de oferta, também vazias nos cursos já cadastrados.
 - `app/cursos.php`: campos, consultas, gravação e exclusão.
 - `public/cursos.php`, `curso.php`, `curso-editar.php` e `curso-exclusao.php`: as telas.

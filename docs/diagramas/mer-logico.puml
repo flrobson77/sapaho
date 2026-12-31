@@ -60,8 +60,11 @@ entity "cursos" as cu {
   --
   * codigo : VARCHAR(20) <<UQ>>
   * descricao : VARCHAR(150)
+  apelido : VARCHAR(30) <<UQ>>
   * modalidade_ensino : VARCHAR(40)
   * natureza_participacao : VARCHAR(40)
+  periodo_oferta : SET(Matutino, Vespertino, Diurno, Noturno, EAD)
+  tipo_oferta : VARCHAR(20)
   vagas : SMALLINT
   coordenador_id : INT <<FK>>
   * criado_em : TIMESTAMP

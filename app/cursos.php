@@ -7,16 +7,22 @@ const MODALIDADES_ENSINO = [
     'Técnico Integrado', 'Técnico Concomitante/Subsequente', 'Tecnologia', 'Licenciatura', 'Graduação', 'Bacharelado', 'Especialização',
 ];
 const NATUREZAS_PARTICIPACAO = ['Presencial', 'EAD'];
+const PERIODOS_OFERTA = ['Matutino', 'Vespertino', 'Diurno', 'Noturno', 'EAD'];    // os mesmos do SET no banco
+const TIPOS_OFERTA = ['Semestral', 'Anual'];
 const VAGAS_MAXIMO = 999;    // trava contra erro de digitação
 
-/** Campos da ficha e do formulário, com os nomes usados no SUAP. Os tamanhos repetem os da tabela (banco/08_cursos.sql). */
+/** Campos da ficha e do formulário, com os nomes usados no SUAP. Os tamanhos repetem os da tabela (banco/08 a 10). */
 function campos_curso(): array
 {
     return [
         'codigo'                => ['rotulo' => 'Código', 'max' => 20, 'ajuda' => 'O mesmo do SUAP. Não pode repetir.'],
         'descricao'             => ['rotulo' => 'Descrição', 'max' => 150],
+        'apelido'               => ['rotulo' => 'Apelido', 'max' => 30, 'ajuda' => 'Nome curto pelo qual o curso é conhecido. Não pode repetir.'],
         'modalidade_ensino'     => ['rotulo' => 'Modalidade de ensino', 'opcoes' => opcoes(...MODALIDADES_ENSINO)],
         'natureza_participacao' => ['rotulo' => 'Natureza de participação', 'opcoes' => opcoes(...NATUREZAS_PARTICIPACAO)],
+        'periodo_oferta'        => ['rotulo' => 'Período da oferta', 'opcoes' => opcoes(...PERIODOS_OFERTA), 'varias' => true,
+                                    'ajuda' => 'Marque todos em que o curso tem turmas.'],
+        'tipo_oferta'           => ['rotulo' => 'Tipo de oferta', 'opcoes' => opcoes(...TIPOS_OFERTA)],
         'vagas'                 => ['rotulo' => 'Vagas ofertadas', 'tipo' => 'number', 'minimo' => 1, 'maximo' => VAGAS_MAXIMO, 'ajuda' => 'Em cada processo seletivo.'],
         'coordenador_id'        => ['rotulo' => 'Coordenador', 'opcoes' => nomes_docentes(), 'opcional' => true, 'vazio' => 'Sem coordenador',
                                     'ajuda' => 'Aparecem os docentes efetivos. Indicar aqui não muda o perfil de usuário da pessoa.'],
@@ -27,12 +33,19 @@ function campos_curso(): array
 function listar_cursos(bool $excluidos = false): array
 {
     return bd()->query(
-        'SELECT c.id, c.codigo, c.descricao, c.modalidade_ensino, c.natureza_participacao, c.vagas,
+        'SELECT c.id, c.codigo, c.descricao, c.apelido, c.modalidade_ensino, c.natureza_participacao, c.periodo_oferta, c.tipo_oferta, c.vagas,
                 d.nome_guerra AS coordenador, d.excluido_em IS NOT NULL AS coordenador_excluido
            FROM cursos c LEFT JOIN docentes d ON d.id = c.coordenador_id
           WHERE c.excluido_em IS ' . ($excluidos ? 'NOT NULL' : 'NULL') . '
           ORDER BY c.descricao, c.codigo'
     )->fetchAll();
+}
+
+/** Natureza, períodos e tipo de oferta em uma linha, para a lista. EAD, que é natureza e período, sai uma vez só. */
+function resumo_da_oferta(array $curso): string
+{
+    $partes = [$curso['natureza_participacao'], ...explode(',', $curso['periodo_oferta'] ?? ''), $curso['tipo_oferta']];
+    return implode(', ', array_unique(array_filter($partes)));
 }
 
 /** Curso do ?id= da página. Responde 404 e encerra se ele não existe, ou se foi excluído e a página não aceita. */
@@ -122,12 +135,26 @@ function gravar_curso(?int $id, array $dados, string $versao, array $autor): arr
         if (($erro->errorInfo[1] ?? null) !== 1062) {
             throw $erro;
         }
-        $consulta = $bd->prepare('SELECT excluido_em IS NOT NULL FROM cursos WHERE codigo = ?');
-        $consulta->execute([$dados['codigo']]);
-        return ['erros' => ['codigo' => (int) $consulta->fetchColumn() === 1
-            ? 'Um curso excluído tem este código. Restaure-o em "Cursos excluídos" em vez de incluir outro.'
-            : 'Já existe um curso com este código.']];
+        return ['erros' => problemas_de_repeticao($id, $dados)];
     }
+}
+
+/** Diz qual campo único, código ou apelido, já pertence a outro curso. */
+function problemas_de_repeticao(?int $id, array $dados): array
+{
+    $erros = [];
+    foreach (['codigo' => 'código', 'apelido' => 'apelido'] as $coluna => $nome) {
+        $consulta = bd()->prepare("SELECT excluido_em IS NOT NULL FROM cursos WHERE $coluna = ? AND id <> ?");
+        $consulta->execute([$dados[$coluna], $id ?? 0]);
+        $excluido = $consulta->fetchColumn();
+        if ($excluido !== false) {
+            $erros[$coluna] = (int) $excluido === 1
+                ? "Um curso excluído tem este $nome. Restaure-o em \"Cursos excluídos\" ou use outro $nome."
+                : "Já existe um curso com este $nome.";
+        }
+    }
+    // Vazio só se o outro curso mudou entre a recusa e esta consulta
+    return $erros ?: ['geral' => 'O código ou o apelido estava em uso por outro curso, e nada foi gravado. Salve de novo.'];
 }
 
 /** Lê o curso e o trava até o fim da transação. */
