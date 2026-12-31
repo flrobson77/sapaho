@@ -90,7 +90,7 @@ entity "ambientes" as am {
   * **id** : INT <<PK>>
   --
   * codigo : VARCHAR(30) <<UQ>>
-  * tipo : VARCHAR(40)
+  * tipo : VARCHAR(80)
   descricao : VARCHAR(150)
   * lugares : SMALLINT
   * criado_em : TIMESTAMP

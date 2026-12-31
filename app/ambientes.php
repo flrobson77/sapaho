@@ -3,13 +3,13 @@
 
 declare(strict_types=1);
 
-// Grupo na lista => tipos. Um tipo novo entra só aqui, sem script de banco.
+// Grupo na lista => tipos. Um tipo novo, de até 80 caracteres, entra só aqui, sem script de banco.
 const TIPOS_AMBIENTE = [
     'Salas de aula'           => ['Sala de aula'],
     'Laboratórios e oficinas' => [
         'Laboratório de Informática', 'Laboratório de Elétrica', 'Laboratório de Eletrônica', 'Laboratório de Automação',
         'Laboratório de CLP', 'Laboratório de Hidráulica e Pneumática', 'Laboratório de Robótica', 'Laboratório de Ciências da Natureza',
-        'Laboratório de Matemática', 'Laboratório de Educação Matemática',
+        'Laboratório de Matemática e Educação Matemática',
         'Laboratório de Linguagens', 'Laboratório de Artes', 'Laboratório de Projetos e Prototipação', 'Laboratório Maker', 'Oficina',
     ],
     'Outros espaços'          => ['Quadra', 'Auditório', 'Biblioteca', 'Refeitório'],
@@ -17,7 +17,7 @@ const TIPOS_AMBIENTE = [
 const TIPOS_SEM_NUMERO = ['Oficina', ...TIPOS_AMBIENTE['Outros espaços']];    // podem entrar pelo nome
 const LUGARES_MAXIMO = 999;    // trava contra erro de digitação
 
-/** Campos da ficha e do formulário. Os tamanhos repetem os da tabela (banco/18 e 19). */
+/** Campos da ficha e do formulário. Os tamanhos repetem os da tabela (banco/18 a 20). */
 function campos_ambiente(): array
 {
     return [
