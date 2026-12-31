@@ -3,6 +3,7 @@
 
 declare(strict_types=1);
 
+const TIPOS_CURSO = ['Educação Básica', 'Licenciatura', 'Outros'];
 const MODALIDADES_ENSINO = [
     'Técnico Integrado', 'Técnico Concomitante/Subsequente', 'Tecnologia', 'Licenciatura', 'Graduação', 'Bacharelado', 'Especialização',
 ];
@@ -11,13 +12,14 @@ const PERIODOS_OFERTA = ['Matutino', 'Vespertino', 'Noturno'];    // os mesmos d
 const TIPOS_OFERTA = ['Semestral', 'Anual'];
 const VAGAS_MAXIMO = 999;    // trava contra erro de digitação
 
-/** Campos da ficha e do formulário, com os nomes usados no SUAP. Os tamanhos repetem os da tabela (banco/08 a 11). */
+/** Campos da ficha e do formulário, com os nomes usados no SUAP. Os tamanhos repetem os da tabela (banco/08 a 12). */
 function campos_curso(): array
 {
     return [
         'codigo'                => ['rotulo' => 'Código', 'max' => 20, 'ajuda' => 'O mesmo do SUAP. Não pode repetir.'],
         'descricao'             => ['rotulo' => 'Descrição', 'max' => 150],
         'apelido'               => ['rotulo' => 'Apelido', 'max' => 30, 'ajuda' => 'Nome curto pelo qual o curso é conhecido. Não pode repetir.'],
+        'tipo_curso'            => ['rotulo' => 'Tipo de curso', 'opcoes' => opcoes(...TIPOS_CURSO), 'ajuda' => 'Agrupa os cursos nas estatísticas.'],
         'modalidade_ensino'     => ['rotulo' => 'Modalidade de ensino', 'opcoes' => opcoes(...MODALIDADES_ENSINO)],
         'natureza_participacao' => ['rotulo' => 'Natureza de participação', 'opcoes' => opcoes(...NATUREZAS_PARTICIPACAO)],
         'periodo_oferta'        => ['rotulo' => 'Período da oferta', 'opcoes' => opcoes(...PERIODOS_OFERTA), 'varias' => true,

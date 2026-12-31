@@ -11,6 +11,7 @@ O item Cursos, no menu, abre a lista. Dela se chega à ficha, à inclusão e à 
 | Código | O mesmo do SUAP, até 20 caracteres, sem repetir |
 | Descrição | Nome do curso, até 150 caracteres |
 | Apelido | Nome curto pelo qual o curso é conhecido no campus, até 30 caracteres, sem repetir |
+| Tipo de curso | Educação Básica, Licenciatura ou Outros. Vai agrupar os cursos nas estatísticas |
 | Modalidade de ensino | Técnico Integrado, Técnico Concomitante/Subsequente, Tecnologia, Licenciatura, Graduação, Bacharelado ou Especialização |
 | Natureza de participação | Presencial ou EAD |
 | Período da oferta | Um ou mais: Matutino, Vespertino e Noturno. Nos cursos EAD, é o período dos encontros |
@@ -36,7 +37,8 @@ O curso aparece na ficha de quem o coordena. Se essa pessoa for excluída, a pá
 
 | Decisão | Motivo |
 |---|---|
-| Modalidade, natureza e tipo de oferta são texto no banco, com a lista em `app/cursos.php` | Nos docentes elas são ENUM. Aqui a lista pode mudar para acompanhar o SUAP, e assim basta atualizar o código, sem script de banco |
+| O tipo de curso é informado, e não calculado pela modalidade | São classificações diferentes, e o campus decide em qual grupo cada curso conta |
+| Tipo de curso, modalidade, natureza e tipo de oferta são texto no banco, com a lista em `app/cursos.php` | Nos docentes elas são ENUM. Aqui a lista pode mudar para acompanhar o SUAP, e assim basta atualizar o código, sem script de banco |
 | Leitura e validação de formulário saíram de `app/docentes.php` para `app/campos.php` | O curso usa as mesmas regras, sem copiar código |
 | Código e apelido de um curso excluído continuam reservados | Evita dois cursos iguais se o antigo for restaurado |
 | O apelido não repete | É ele que vai identificar o curso na atribuição, como a sigla faz na planilha |
@@ -50,5 +52,6 @@ O curso aparece na ficha de quem o coordena. Se essa pessoa for excluída, a pá
 - `banco/09_vagas_cursos.sql`: a coluna das vagas. Fica vazia nos cursos cadastrados antes dela, até a próxima alteração, que a exige.
 - `banco/10_oferta_cursos.sql`: as colunas do apelido, do período e do tipo de oferta, também vazias nos cursos já cadastrados.
 - `banco/11_periodos_cursos.sql`: retira Diurno e EAD dos períodos. Nos cursos já cadastrados, Diurno vira Matutino, e o período que era só EAD fica vazio.
+- `banco/12_tipo_de_curso.sql`: a coluna do tipo de curso, vazia nos cursos já cadastrados.
 - `app/cursos.php`: campos, consultas, gravação e exclusão.
 - `public/cursos.php`, `curso.php`, `curso-editar.php` e `curso-exclusao.php`: as telas.

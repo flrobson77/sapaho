@@ -25,7 +25,8 @@ Uma pasta interna nova precisa de um `.htaccess` igual ao de `app/`.
    `banco/04_historico.sql`, `banco/05_exclusao.sql`,
    `banco/06_substitutos.sql`, `banco/07_docentes_de_teste.sql`,
    `banco/08_cursos.sql`, `banco/09_vagas_cursos.sql`,
-   `banco/10_oferta_cursos.sql` e `banco/11_periodos_cursos.sql`.
+   `banco/10_oferta_cursos.sql`, `banco/11_periodos_cursos.sql`
+   e `banco/12_tipo_de_curso.sql`.
    O 02 é a carga de docentes, que não fica no repositório.
 3. Copie `config/config.exemplo.php` para `config/config.php` e preencha.
 4. Aponte a raiz do site para `public/` e abra o endereço.
