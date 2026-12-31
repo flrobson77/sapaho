@@ -61,6 +61,7 @@ entity "cursos" as cu {
   * codigo : VARCHAR(20) <<UQ>>
   * descricao : VARCHAR(150)
   apelido : VARCHAR(30) <<UQ>>
+  tipo_curso : VARCHAR(40)
   * modalidade_ensino : VARCHAR(40)
   * natureza_participacao : VARCHAR(40)
   periodo_oferta : SET(Matutino, Vespertino, Noturno)
