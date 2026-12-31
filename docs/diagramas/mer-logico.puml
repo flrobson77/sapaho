@@ -66,6 +66,7 @@ entity "cursos" as cu {
   * natureza_participacao : VARCHAR(40)
   periodo_oferta : SET(Matutino, Vespertino, Noturno)
   tipo_oferta : VARCHAR(20)
+  situacao_oferta : VARCHAR(20)
   vagas : SMALLINT
   coordenador_id : INT <<FK>>
   * criado_em : TIMESTAMP

@@ -38,7 +38,8 @@ topo_interno($titulo, $usuario, 'cursos');
                     <span><b class="so-celular">Apelido:</b> <?= e($curso['apelido'] ?? '–') ?></span>
                     <span><?= e($curso['codigo']) ?></span>
                     <span><?= e($curso['modalidade_ensino']) ?></span>
-                    <span><?= e(resumo_da_oferta($curso)) ?></span>
+                    <span><?= e(resumo_da_oferta($curso)) ?><?php
+                        if (!in_array($curso['situacao_oferta'], [null, 'Ativo'], true)): ?> <b class="alerta"><?= e($curso['situacao_oferta']) ?></b><?php endif; ?></span>
                     <span><b class="so-celular">Vagas:</b> <?= e((string) ($curso['vagas'] ?? '–')) ?></span>
                     <span><?php if ($curso['coordenador'] === null): ?><b class="alerta">Sem coordenador</b><?php
                         else: ?><b class="so-celular">Coordenador:</b> <?= e($curso['coordenador']) ?><?php

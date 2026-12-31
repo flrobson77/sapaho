@@ -16,7 +16,8 @@ O item Cursos, no menu, abre a lista. Dela se chega à ficha, à inclusão e à 
 | Natureza de participação | Presencial ou EAD |
 | Período da oferta | Um ou mais: Matutino, Vespertino e Noturno. Nos cursos EAD, é o período dos encontros |
 | Tipo de oferta | Semestral ou Anual |
-| Vagas ofertadas | Número inteiro de 1 a 999, em cada processo seletivo |
+| Situação da oferta | Ativo, Em extinção ou Pausado. A lista destaca as duas últimas |
+| Vagas ofertadas | Número inteiro de 0 a 999, em cada processo seletivo. Zero é para o curso que não abre vagas novas |
 | Coordenador | Um docente efetivo da lista; pode ficar vazio, e o curso aparece como "Sem coordenador" |
 
 Diretor, Administrador, Desenvolvedor e Coordenador consultam, incluem e alteram. Só os três primeiros excluem e restauram. O docente comum não vê o menu nem abre as páginas.
@@ -38,7 +39,8 @@ O curso aparece na ficha de quem o coordena. Se essa pessoa for excluída, a pá
 | Decisão | Motivo |
 |---|---|
 | O tipo de curso é informado, e não calculado pela modalidade | São classificações diferentes, e o campus decide em qual grupo cada curso conta |
-| Tipo de curso, modalidade, natureza e tipo de oferta são texto no banco, com a lista em `app/cursos.php` | Nos docentes elas são ENUM. Aqui a lista pode mudar para acompanhar o SUAP, e assim basta atualizar o código, sem script de banco |
+| Situação da oferta não é exclusão | O curso em extinção ou pausado ainda tem turmas e componentes para atribuir, e por isso continua na lista |
+| Tipo de curso, modalidade, natureza, tipo e situação da oferta são texto no banco, com a lista em `app/cursos.php` | Nos docentes elas são ENUM. Aqui a lista pode mudar para acompanhar o SUAP, e assim basta atualizar o código, sem script de banco |
 | Leitura e validação de formulário saíram de `app/docentes.php` para `app/campos.php` | O curso usa as mesmas regras, sem copiar código |
 | Código e apelido de um curso excluído continuam reservados | Evita dois cursos iguais se o antigo for restaurado |
 | O apelido não repete | É ele que vai identificar o curso na atribuição, como a sigla faz na planilha |
@@ -53,5 +55,6 @@ O curso aparece na ficha de quem o coordena. Se essa pessoa for excluída, a pá
 - `banco/10_oferta_cursos.sql`: as colunas do apelido, do período e do tipo de oferta, também vazias nos cursos já cadastrados.
 - `banco/11_periodos_cursos.sql`: retira Diurno e EAD dos períodos. Nos cursos já cadastrados, Diurno vira Matutino, e o período que era só EAD fica vazio.
 - `banco/12_tipo_de_curso.sql`: a coluna do tipo de curso, vazia nos cursos já cadastrados.
+- `banco/13_situacao_da_oferta.sql`: a coluna da situação, vazia nos cursos já cadastrados.
 - `app/cursos.php`: campos, consultas, gravação e exclusão.
 - `public/cursos.php`, `curso.php`, `curso-editar.php` e `curso-exclusao.php`: as telas.

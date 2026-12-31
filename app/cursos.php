@@ -10,9 +10,10 @@ const MODALIDADES_ENSINO = [
 const NATUREZAS_PARTICIPACAO = ['Presencial', 'EAD'];
 const PERIODOS_OFERTA = ['Matutino', 'Vespertino', 'Noturno'];    // os mesmos do SET no banco
 const TIPOS_OFERTA = ['Semestral', 'Anual'];
+const SITUACOES_OFERTA = ['Ativo', 'Em extinção', 'Pausado'];
 const VAGAS_MAXIMO = 999;    // trava contra erro de digitação
 
-/** Campos da ficha e do formulário, com os nomes usados no SUAP. Os tamanhos repetem os da tabela (banco/08 a 12). */
+/** Campos da ficha e do formulário, com os nomes usados no SUAP. Os tamanhos repetem os da tabela (banco/08 a 13). */
 function campos_curso(): array
 {
     return [
@@ -25,7 +26,9 @@ function campos_curso(): array
         'periodo_oferta'        => ['rotulo' => 'Período da oferta', 'opcoes' => opcoes(...PERIODOS_OFERTA), 'varias' => true,
                                     'ajuda' => 'Marque todos em que o curso tem turmas. No EAD, o período dos encontros.'],
         'tipo_oferta'           => ['rotulo' => 'Tipo de oferta', 'opcoes' => opcoes(...TIPOS_OFERTA)],
-        'vagas'                 => ['rotulo' => 'Vagas ofertadas', 'tipo' => 'number', 'minimo' => 1, 'maximo' => VAGAS_MAXIMO, 'ajuda' => 'Em cada processo seletivo.'],
+        'situacao_oferta'       => ['rotulo' => 'Situação da oferta', 'opcoes' => opcoes(...SITUACOES_OFERTA)],
+        'vagas'                 => ['rotulo' => 'Vagas ofertadas', 'tipo' => 'number', 'maximo' => VAGAS_MAXIMO,
+                                    'ajuda' => 'Em cada processo seletivo. Use 0 se o curso não abre vagas novas.'],
         'coordenador_id'        => ['rotulo' => 'Coordenador', 'opcoes' => nomes_docentes(), 'opcional' => true, 'vazio' => 'Sem coordenador',
                                     'ajuda' => 'Aparecem os docentes efetivos. Indicar aqui não muda o perfil de usuário da pessoa.'],
     ];
@@ -35,7 +38,7 @@ function campos_curso(): array
 function listar_cursos(bool $excluidos = false): array
 {
     return bd()->query(
-        'SELECT c.id, c.codigo, c.descricao, c.apelido, c.modalidade_ensino, c.natureza_participacao, c.periodo_oferta, c.tipo_oferta, c.vagas,
+        'SELECT c.id, c.codigo, c.descricao, c.apelido, c.modalidade_ensino, c.natureza_participacao, c.periodo_oferta, c.tipo_oferta, c.situacao_oferta, c.vagas,
                 d.nome_guerra AS coordenador, d.excluido_em IS NOT NULL AS coordenador_excluido
            FROM cursos c LEFT JOIN docentes d ON d.id = c.coordenador_id
           WHERE c.excluido_em IS ' . ($excluidos ? 'NOT NULL' : 'NULL') . '
