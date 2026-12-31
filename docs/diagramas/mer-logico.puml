@@ -78,7 +78,7 @@ entity "curso_horarios" as ch {
   * **periodo** : VARCHAR(20) <<PK>>
   --
   * aulas_dia : TINYINT
-  * duracao_aula : TINYINT
+  * duracao_aula : VARCHAR(10)
   * dias_semana : SET(Segunda, Terça, Quarta, Quinta, Sexta, Sábado)
   * hora_inicio : TIME
   * intervalo : TINYINT

@@ -9,11 +9,17 @@ A ficha do curso ganhou a parte Horário das aulas, e dela se chega ao formulár
 | Campo | Regra |
 |---|---|
 | Aulas por dia | De 1 a 12 |
-| Duração da aula | De 30 a 120 minutos |
+| Duração da aula | Um dos três formatos abaixo |
 | Hora da primeira aula | A última aula precisa terminar antes da meia-noite |
 | Intervalo | De 0 a 120 minutos; zero é sem intervalo |
 | Intervalo depois de qual aula | Obrigatório quando há intervalo, e antes da última aula |
 | Dias da semana com aula | Um ou mais, de segunda a sábado |
+
+| Formato da aula | Na grade |
+|---|---|
+| 60 minutos | 60 minutos |
+| 60 minutos: 50 em sala e 10 em atividade em local de livre escolha | 50 minutos |
+| 50 minutos | 50 minutos |
 
 A ficha mostra a hora de cada aula, calculada a partir desses dados, e o total de aulas por semana. É por ela que se confere o que foi digitado.
 
@@ -35,6 +41,7 @@ No dashboard de cursos, Sem horário leva aos cursos em que falta o horário de 
 |---|---|
 | Um horário para cada período, e não um por curso | O mesmo curso pode ter 6 aulas de manhã e 4 à noite, com horas e intervalos diferentes |
 | Campo a mais: depois de qual aula é o intervalo | Sem ele não dá para calcular a hora das aulas. De manhã, o intervalo pode ser depois da 4ª; à noite, depois da 2ª |
+| O formato 50 + 10 é uma opção própria, e não 50 minutos | As duas grades são iguais, mas a hora-aula é diferente, e o cadastro precisa dizer qual é a de cada curso |
 | A hora de cada aula não é gravada | É consequência dos outros campos. Gravada, poderia discordar deles |
 | Página separada da ficha do curso | O formulário do curso já tem onze campos, e o horário depende do período escolhido nele |
 
@@ -52,5 +59,6 @@ O horário é igual em todos os dias marcados. Um curso com número diferente de
 ## Arquivos
 
 - `banco/15_horarios_cursos.sql`: a tabela.
+- `banco/16_formato_da_aula.sql`: a duração passa a guardar o formato. Os horários já cadastrados com 50 ou 60 minutos continuam valendo.
 - `app/horarios.php`: campos, validação, gravação e o cálculo das horas.
 - `public/curso-horario.php`: o formulário. A grade aparece em `public/curso.php`.
