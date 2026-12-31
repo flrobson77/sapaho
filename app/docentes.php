@@ -3,9 +3,6 @@
 
 declare(strict_types=1);
 
-const SIM_NAO = ['1' => 'Sim', '0' => 'Não'];
-const AULAS_MAXIMO = 40;    // trava contra erro de digitação, não é a norma de carga docente
-
 /**
  * Campos que a ficha mostra e altera, em grupos e na ordem da tela. A ficha, o formulário,
  * a validação e o SQL saem daqui: campo novo na tabela entra em um lugar só.
@@ -13,8 +10,6 @@ const AULAS_MAXIMO = 40;    // trava contra erro de digitação, não é a norma
  */
 function grupos_docente(): array
 {
-    $lista = fn(string ...$opcoes): array => array_combine($opcoes, $opcoes);
-
     return [
         'Identificação' => [
             'nome'        => ['rotulo' => 'Nome completo', 'max' => 120],
@@ -22,24 +17,24 @@ function grupos_docente(): array
             'email'       => ['rotulo' => 'E-mail institucional', 'max' => 120, 'tipo' => 'email', 'ajuda' => 'É também o usuário de quem tem acesso ao SAPAHO.'],
         ],
         'Vida funcional' => [
-            'vinculo'    => ['rotulo' => 'Vínculo', 'opcoes' => $lista('Efetivo', 'Substituto'), 'padrao' => 'Efetivo'],
+            'vinculo'    => ['rotulo' => 'Vínculo', 'opcoes' => opcoes('Efetivo', 'Substituto'), 'padrao' => 'Efetivo'],
             'data_posse' => ['rotulo' => 'Data da posse', 'tipo' => 'date', 'ajuda' => 'Para substituto, o início do contrato.'],
             'cargo'      => ['rotulo' => 'Cargo', 'max' => 60, 'sugerir' => true, 'padrao' => 'Professor EBTT'],
             'funcao'     => ['rotulo' => 'Função', 'max' => 40, 'sugerir' => true, 'opcional' => true, 'ajuda' => 'Deixe em branco se não exerce função.'],
-            'status'     => ['rotulo' => 'Status', 'opcoes' => $lista('Ativo', 'Institucional', 'Capacitação', 'Saúde', 'Direção'), 'padrao' => 'Ativo'],
+            'status'     => ['rotulo' => 'Status', 'opcoes' => opcoes('Ativo', 'Institucional', 'Capacitação', 'Saúde', 'Direção'), 'padrao' => 'Ativo'],
         ],
         // Só para vínculo Substituto; para efetivo, o campo fica vazio e a ficha não mostra o grupo
         'Substituição' => [
             'titular_id' => ['rotulo' => 'Titular', 'opcoes' => nomes_docentes(), 'opcional' => true, 'ajuda' => 'Aparecem os efetivos afastados (status diferente de Ativo) que ainda não têm substituto.'],
         ],
         'Formação e concurso' => [
-            'titulacao'         => ['rotulo' => 'Titulação', 'opcoes' => $lista('Graduação', 'Especialista', 'Mestrado', 'Doutorado')],
+            'titulacao'         => ['rotulo' => 'Titulação', 'opcoes' => opcoes('Graduação', 'Especialista', 'Mestrado', 'Doutorado')],
             'area_conhecimento' => ['rotulo' => 'Área do conhecimento', 'max' => 60, 'sugerir' => true],
             'concurso'          => ['rotulo' => 'Concurso', 'max' => 60, 'sugerir' => true],
             'tipo_aula'         => ['rotulo' => 'Sigla da área de contratação/atuação', 'max' => 10, 'sugerir' => true, 'ajuda' => 'Como MAT ou INFAR, conforme o concurso.'],
         ],
         'Carga de aulas' => [
-            'regime' => ['rotulo' => 'Regime de trabalho', 'opcoes' => $lista('20h', '40h', 'RDE')],
+            'regime' => ['rotulo' => 'Regime de trabalho', 'opcoes' => opcoes('20h', '40h', 'RDE')],
             'la'     => ['rotulo' => 'LA (máximo de aulas)', 'tipo' => 'number'],
             'ia'     => ['rotulo' => 'IA (aulas descontadas)', 'tipo' => 'number', 'padrao' => '0', 'ajuda' => 'AR, as aulas reais, é calculada: LA menos IA.'],
         ],
@@ -128,10 +123,7 @@ function sugestoes_docente(): array
 /** Lê do formulário só os campos conhecidos, sem espaços sobrando. */
 function docente_do_formulario(): array
 {
-    $dados = [];
-    foreach (campos_docente() as $nome => $_) {
-        $dados[$nome] = trim(preg_replace('/\s+/u', ' ', campo($nome)) ?? '');
-    }
+    $dados = campos_do_formulario(campos_docente());
     $dados['tipo_aula'] = mb_strtoupper($dados['tipo_aula']);
     if ($dados['vinculo'] !== 'Substituto') {
         $dados['titular_id'] = '';
@@ -142,23 +134,7 @@ function docente_do_formulario(): array
 /** Devolve os problemas por campo; lista vazia quando está tudo certo. */
 function problemas_do_docente(array $dados): array
 {
-    $erros = [];
-    foreach (campos_docente() as $nome => $campo) {
-        $valor = $dados[$nome];
-        $erro = match (true) {
-            $valor === ''                    => isset($campo['opcional']) ? null : 'Preencha este campo.',
-            isset($campo['opcoes'])          => isset($campo['opcoes'][$valor]) ? null : 'Escolha uma das opções.',
-            ($campo['tipo'] ?? '') === 'number' => ctype_digit($valor) && strlen($valor) <= 2 && (int) $valor <= AULAS_MAXIMO
-                ? null : 'Use um número inteiro de 0 a ' . AULAS_MAXIMO . '.',
-            ($campo['tipo'] ?? '') === 'date'   => data_valida($valor) ? null : 'Confira a data.',
-            mb_strlen($valor) > $campo['max']   => "Use até {$campo['max']} caracteres.",
-            ($campo['tipo'] ?? '') === 'email'  => email_valido($valor) ? null : 'Confira o e-mail.',
-            default                          => null,
-        };
-        if ($erro !== null) {
-            $erros[$nome] = $erro;
-        }
-    }
+    $erros = problemas_dos_campos(campos_docente(), $dados);
     if (!isset($erros['la']) && !isset($erros['ia']) && (int) $dados['ia'] > (int) $dados['la']) {
         $erros['ia'] = 'IA não pode ser maior que LA.';
     }
@@ -168,20 +144,10 @@ function problemas_do_docente(array $dados): array
     return $erros;
 }
 
-function data_valida(string $texto): bool
-{
-    $data = DateTimeImmutable::createFromFormat('!Y-m-d', $texto);
-    // O PHP aceita 2026-02-31 e avança para março; a volta ao texto revela a troca
-    return $data !== false && $data->format('Y-m-d') === $texto
-        && $texto >= '1950-01-01' && $data <= new DateTimeImmutable('+2 years');
-}
-
 /** Resumo dos dados que a pessoa tinha na tela, para perceber se alguém os alterou nesse meio tempo. */
 function versao_docente(array $docente): string
 {
-    $valores = array_map(strval(...), array_intersect_key($docente, campos_docente()));
-    ksort($valores);
-    return hash('sha256', serialize($valores));
+    return versao_dos_campos(campos_docente(), $docente);
 }
 
 /**
@@ -255,7 +221,7 @@ function gravar_docente(?int $id, array $dados, string $versao, array $autor, ?a
         // Relê o que ficou gravado: o histórico compara banco com banco, não com o texto digitado
         $consulta = $bd->prepare('SELECT * FROM docentes WHERE id = ?');
         $consulta->execute([$id]);
-        registrar_alteracao($id, (int) $autor['id'], $atual === null ? 'Inclusão' : 'Alteração', campos_docente(), $atual, $consulta->fetch());
+        registrar_alteracao('docente', $id, (int) $autor['id'], $atual === null ? 'Inclusão' : 'Alteração', campos_docente(), $atual, $consulta->fetch());
         if ($atual === null && $conta !== null) {
             criar_conta($id, $conta['senha_hash'], (int) $autor['id']);
         }
@@ -295,16 +261,4 @@ function link_divergencia(array $docente): string
 function mostrar_dias(int $dias): string
 {
     return $dias < 0 ? 'Posse futura' : number_format($dias, 0, ',', '.');
-}
-
-/** Texto de um campo para a ficha: opção por extenso, data no formato brasileiro, traço quando vazio. */
-function mostrar_campo(array $campo, mixed $valor): string
-{
-    $valor = (string) $valor;
-    return match (true) {
-        $valor === ''                     => '–',
-        isset($campo['opcoes'])           => $campo['opcoes'][$valor] ?? $valor,
-        ($campo['tipo'] ?? '') === 'date' => date('d/m/Y', strtotime($valor)),
-        default                           => $valor,
-    };
 }

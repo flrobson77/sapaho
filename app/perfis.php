@@ -5,8 +5,8 @@ declare(strict_types=1);
 
 /** O que cada perfil pode fazer, como aparece no formulário. */
 const DESCRICAO_PERFIS = [
-    'Coordenador'   => 'Consulta, inclui e altera docentes, e vê o dashboard. Não altera perfis nem exclui.',
-    'Diretor'       => 'Tudo do Coordenador, e também exclui docentes e altera perfis.',
+    'Coordenador'   => 'Consulta, inclui e altera docentes e cursos, e vê o dashboard. Não altera perfis nem exclui.',
+    'Diretor'       => 'Tudo do Coordenador, e também exclui docentes e cursos e altera perfis.',
     'Administrador' => 'Tudo do Diretor, e também lê a documentação e o diário.',
     'Desenvolvedor' => 'Tudo do Diretor, e também lê a documentação e o diário.',
 ];
@@ -37,7 +37,7 @@ function criar_conta(int $docenteId, ?string $senhaHash, int $autorId): void
     // O histórico guarda quem definiu a senha, nunca a senha
     $forma = PRIMEIRO_ACESSO[$senhaHash === null ? 'codigo' : 'senha'];
     registrar_alteracao(
-        $docenteId, $autorId, 'Alteração', campos_acesso() + campo_primeiro_acesso(),
+        'docente', $docenteId, $autorId, 'Alteração', campos_acesso() + campo_primeiro_acesso(),
         valores_acesso(['acesso' => false, 'perfis' => ['Docente']]) + ['primeiro_acesso' => null],
         valores_acesso(buscar_acesso($docenteId)) + ['primeiro_acesso' => $forma]
     );
@@ -145,7 +145,7 @@ function gravar_acesso(int $docenteId, array $novo, string $versao, array $autor
         }
 
         registrar_alteracao(
-            $docenteId, $autorId, 'Alteração', campos_acesso(),
+            'docente', $docenteId, $autorId, 'Alteração', campos_acesso(),
             valores_acesso($atual), valores_acesso(buscar_acesso($docenteId))
         );
         $bd->commit();

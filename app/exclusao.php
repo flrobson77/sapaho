@@ -50,7 +50,7 @@ function mudar_exclusao(int $docenteId, array $autor, bool $excluir): ?string
             $bd->prepare('DELETE FROM usuario_perfis WHERE docente_id = ?')->execute([$docenteId]);
         }
         registrar_alteracao(
-            $docenteId, (int) $autor['id'], $excluir ? 'Exclusão' : 'Restauração',
+            'docente', $docenteId, (int) $autor['id'], $excluir ? 'Exclusão' : 'Restauração',
             campos_acesso(), $antes, valores_acesso(buscar_acesso($docenteId))
         );
         $bd->commit();

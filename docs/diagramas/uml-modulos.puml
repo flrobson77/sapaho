@@ -18,6 +18,18 @@ class "substitutos" as sub <<utility>> {
   substituto_de(titularId)
   listar_substitutos()
 }
+class "cursos" as cur <<utility>> {
+  listar_cursos(excluidos)
+  gravar_curso(id, dados, versao, autor)
+  mudar_exclusao_curso(id, autor, excluir)
+  coordenadores_disponiveis(coordenadorAtual)
+}
+class "campos" as cam <<utility>> {
+  campos_do_formulario(campos)
+  problemas_dos_campos(campos, dados)
+  versao_dos_campos(campos, linha)
+  mostrar_campo(campo, valor)
+}
 class "exclusao" as exc <<utility>> {
   excluir_docente(docenteId, autor)
   restaurar_docente(docenteId, autor)
@@ -28,8 +40,8 @@ class "perfis" as per <<utility>> {
   gravar_acesso(docenteId, novo, versao, autor)
 }
 class "historico" as his <<utility>> {
-  registrar_alteracao(docenteId, autorId, acao, ...)
-  buscar_alteracoes(docenteId, limite, comTeste)
+  registrar_alteracao(alvo, alvoId, autorId, acao, ...)
+  buscar_alteracoes(alvo, alvoId, limite, comTeste)
 }
 class "acesso" as ace <<utility>> {
   autenticar(email, senha, ip)
@@ -64,14 +76,21 @@ class "pagina" as pag <<utility>> {
   mensagem(texto, tipo)
   e(texto)
 }
+cur <..> his
+cur ..> sub
+cur ..> cam
+doc ..> cam
+his ..> cam
+per ..> cam
+cam ..> ses
+cam ..> ace
 exc ..> per
 exc ..> sub
 exc ..> his
 doc ..> sub
 doc <..> his
-doc ..> ace
 per <..> his
-doc <..> per
+doc ..> per
 per ..> ses
 doc ..> ses
 ema ..> ace

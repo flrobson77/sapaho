@@ -57,6 +57,7 @@ function itens_do_menu(array $usuario): array
         'docentes' => ['Docente', e_gestao($usuario) ? 'docentes.php' : 'docente.php?id=' . $usuario['id']],
     ];
     if (e_gestao($usuario)) {
+        $itens['cursos'] = ['Cursos', 'cursos.php'];
         $itens['dashboard'] = ['Dashboard', 'dashboard.php'];
     }
     if (tem_perfil($usuario, PERFIS_DOCUMENTACAO)) {
@@ -118,8 +119,8 @@ function campo_formulario(string $nome, array $campo, string $valor, ?string $er
                     <label for="<?= e($nome) ?>"><?= e($campo['rotulo']) ?></label>
 <?php if (isset($campo['opcoes'])): ?>
                     <select <?= $atributos ?>>
-<?php if (!isset($campo['opcoes'][$valor])): ?>
-                        <option value="">Escolha</option>
+<?php if (isset($campo['vazio']) || !isset($campo['opcoes'][$valor])): ?>
+                        <option value=""><?= e($campo['vazio'] ?? 'Escolha') ?></option>
 <?php endif; ?>
 <?php foreach ($campo['opcoes'] as $opcao => $rotulo): ?>
                         <option value="<?= e((string) $opcao) ?>"<?= (string) $opcao === $valor ? ' selected' : '' ?>><?= e($rotulo) ?></option>

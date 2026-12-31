@@ -11,6 +11,7 @@ $id = (int) $docente['id'];
 $excluido = $docente['excluido_em'] !== null;
 $erro = null;
 $substituto = $excluido ? null : substituto_de($id);
+$coordena = $excluido ? [] : cursos_coordenados($id);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // O botão diz o que a pessoa viu: se a situação mudou nesse meio tempo, a função recusa
@@ -42,6 +43,10 @@ topo_interno($titulo, $usuario, 'docentes');
 <?php if ($substituto !== null): ?>
         <p><strong><?= e($substituto['nome_guerra']) ?></strong> está no lugar desta pessoa e continua na lista de substitutos,
            com o aviso de titular excluído, até alguém encerrar o vínculo.</p>
+<?php endif; ?>
+<?php if ($coordena !== []): ?>
+        <p>Esta pessoa coordena <strong><?= e(implode('; ', $coordena)) ?></strong>. O curso continua na lista,
+           com o aviso de coordenador excluído, até alguém indicar outro.</p>
 <?php endif; ?>
 <?php endif; ?>
         <form method="post" class="acoes">
