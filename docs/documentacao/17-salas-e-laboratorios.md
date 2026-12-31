@@ -9,14 +9,14 @@ O item Salas e laboratórios, no menu, abre a lista, separada em salas de aula, 
 | Campo | Regra |
 |---|---|
 | Sala | Letra do prédio e número da sala, como F1, sem repetir. Oficina, quadra, auditório, biblioteca e refeitório podem entrar pelo nome |
-| Tipo de ambiente | Um dos dezoito tipos abaixo |
+| Tipo de ambiente | Um dos vinte tipos abaixo |
 | Descrição | O que diferencia o ambiente, até 150 caracteres. Pode ficar vazia |
 | Quantidade de lugares | Quantos estudantes cabem, de 1 a 999 |
 
 | Grupo na lista | Tipos |
 |---|---|
 | Salas de aula | Sala de aula |
-| Laboratórios e oficinas | Laboratórios de Informática, Elétrica, Eletrônica, Automação, CLP, Hidráulica e Pneumática, Robótica, Ciências da Natureza, Linguagens, Artes, Projetos e Prototipação, e Maker; Oficina |
+| Laboratórios e oficinas | Laboratórios de Informática, Elétrica, Eletrônica, Automação, CLP, Hidráulica e Pneumática, Robótica, Ciências da Natureza, Matemática, Educação Matemática, Linguagens, Artes, Projetos e Prototipação, e Maker; Oficina |
 | Outros espaços | Quadra, Auditório, Biblioteca e Refeitório |
 
 Na primeira versão havia só o tipo Laboratório. Quem foi cadastrado assim continua na lista, com o aviso "Escolher o tipo", e o formulário pede o tipo na próxima alteração.
