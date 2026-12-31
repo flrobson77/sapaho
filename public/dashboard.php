@@ -1,5 +1,5 @@
 <?php
-// Dashboard da gestão: quantidade de docentes, titulação, áreas e aulas.
+// Dashboard de docentes: quantidade de docentes, titulação, áreas e aulas.
 
 declare(strict_types=1);
 
@@ -29,9 +29,9 @@ $linha = function (string $nome, string $chave, int $total) use ($listas): void 
 <?php
 };
 
-topo_interno('Dashboard', $usuario, 'dashboard');
+topo_interno('Dashboard de docentes', $usuario, 'dashboard-docentes');
 ?>
-        <h1 id="totais">Dashboard</h1>
+        <h1 id="totais">Dashboard de docentes</h1>
         <p class="apoio">Calculado agora, a partir do cadastro. Clique em um número ou em um nome para ver os docentes que ele conta.</p>
 
         <dl class="numeros">

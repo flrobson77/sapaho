@@ -1,5 +1,5 @@
 <?php
-// Os docentes por trás de um número do dashboard. Cada linha abre a ficha.
+// Os docentes por trás de um número do dashboard de docentes. Cada linha abre a ficha.
 
 declare(strict_types=1);
 
@@ -13,7 +13,7 @@ if ($lista === null) {
     http_response_code(404);
 }
 $titulo = $lista['titulo'] ?? 'Lista não encontrada';
-$docentes = $lista['docentes'] ?? [];
+$docentes = $lista['itens'] ?? [];
 $colunas = $lista['colunas'] ?? [];
 
 $mostrar = fn(array $docente, string $coluna): string => match ($coluna) {
@@ -22,7 +22,7 @@ $mostrar = fn(array $docente, string $coluna): string => match ($coluna) {
     default      => (string) $docente[$coluna],
 };
 
-topo_interno($titulo, $usuario, 'dashboard');
+topo_interno($titulo, $usuario, 'dashboard-docentes');
 ?>
         <p class="voltar"><a href="dashboard.php<?= $lista === null ? '' : "#{$lista['ancora']}" ?>">Voltar para o dashboard</a></p>
         <h1><?= e($titulo) ?><?php if ($lista !== null): ?> <small><?= count($docentes) ?></small><?php endif; ?></h1>
@@ -38,18 +38,6 @@ topo_interno($titulo, $usuario, 'dashboard');
 <?php if (in_array('dias', $colunas, true)): ?>
         <p>O estágio probatório termina quando a pessoa passa de 1.096 dias desde a posse.</p>
 <?php endif; ?>
-        <div class="lista conferencia">
-            <div class="lista-cabecalho" aria-hidden="true"><span>Nome de guerra</span><?php foreach ($colunas as $coluna): ?><span><?= COLUNAS[$coluna] ?></span><?php endforeach; ?></div>
-            <ul>
-<?php foreach ($docentes as $docente): ?>
-                <li><a class="linha" href="docente.php?id=<?= (int) $docente['id'] ?>">
-                    <strong><?= e($docente['nome_guerra']) ?></strong>
-<?php foreach ($colunas as $coluna): $valor = $mostrar($docente, $coluna); ?>
-                    <span><?php if ($valor !== ''): ?><b class="so-celular"><?= COLUNAS[$coluna] ?>:</b> <?= e($valor) ?><?php endif; ?></span>
-<?php endforeach; ?>
-                </a></li>
-<?php endforeach; ?>
-            </ul>
-        </div>
+<?php mostrar_conferencia($docentes, 'nome_guerra', 'docente.php', $colunas, COLUNAS, $mostrar); ?>
 <?php endif;
 rodape();

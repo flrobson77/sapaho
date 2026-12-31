@@ -1,5 +1,6 @@
 <?php
-// Números do dashboard, iguais aos do "Relatório dos Docentes" da planilha.
+// Números do dashboard de docentes, iguais aos do "Relatório dos Docentes" da planilha, e o que os
+// dashboards têm em comum: contagem, links de conferência e barras.
 
 declare(strict_types=1);
 
@@ -34,6 +35,7 @@ const TITULACOES = ['Doutorado', 'Mestrado', 'Especialista', 'Graduação'];
 
 // Rótulo de cada coluna das listas de conferência
 const COLUNAS = [
+    'nome_guerra' => 'Nome de guerra',
     'vinculo'    => 'Vínculo',
     'status'     => 'Status',
     'funcao'     => 'Função',
@@ -49,7 +51,7 @@ const COLUNAS = [
  * Cada número do dashboard é o tamanho, ou a soma das aulas, de uma destas listas. A página de
  * conferência mostra a mesma lista, então o número e os nomes não têm como divergir.
  *
- * Devolve chave => ['titulo', 'ancora' da seção no dashboard, 'colunas', 'docentes'].
+ * Devolve chave => ['titulo', 'ancora' da seção no dashboard, 'colunas', 'itens', 'pagina' que mostra a lista].
  */
 function listas_do_dashboard(): array
 {
@@ -68,10 +70,11 @@ function listas_do_dashboard(): array
     $listas = [];
     $criar = function (string $chave, string $titulo, string $ancora, array $colunas, callable $filtro) use (&$listas, $docentes): void {
         $listas[$chave] = [
-            'titulo'   => $titulo,
-            'ancora'   => $ancora,
-            'colunas'  => $colunas,
-            'docentes' => array_values(array_filter($docentes, $filtro)),
+            'titulo'  => $titulo,
+            'ancora'  => $ancora,
+            'colunas' => $colunas,
+            'itens'   => array_values(array_filter($docentes, $filtro)),
+            'pagina'  => 'dashboard-lista.php',
         ];
     };
     $efetivo = fn(array $d): bool => $d['vinculo'] === 'Efetivo';
@@ -110,7 +113,7 @@ function listas_do_dashboard(): array
 /** Siglas das áreas, da que tem mais aulas para a que tem menos. */
 function areas_por_aulas(array $listas): array
 {
-    $siglas = array_unique(array_column($listas['todos']['docentes'], 'tipo_aula'));
+    $siglas = array_unique(array_column($listas['todos']['itens'], 'tipo_aula'));
     sort($siglas);
     usort($siglas, fn(string $a, string $b): int => [somar_aulas($listas["area-$b"]), contar($listas["area-$b"])]
         <=> [somar_aulas($listas["area-$a"]), contar($listas["area-$a"])]);
@@ -119,21 +122,21 @@ function areas_por_aulas(array $listas): array
 
 function contar(array $lista): int
 {
-    return count($lista['docentes']);
+    return count($lista['itens']);
 }
 
 function somar_aulas(array $lista): int
 {
-    return array_sum(array_column($lista['docentes'], 'ar'));
+    return array_sum(array_column($lista['itens'], 'ar'));
 }
 
 /** Endereço da lista que confere um número. */
-function endereco_da_lista(string $chave): string
+function endereco_da_lista(string $chave, array $lista): string
 {
-    return 'dashboard-lista.php?lista=' . rawurlencode($chave);
+    return $lista['pagina'] . '?lista=' . rawurlencode($chave);
 }
 
-/** Conteúdo ligado à lista de docentes. Lista vazia fica sem link, porque não há o que mostrar. */
+/** Conteúdo ligado à lista que o confere. Lista vazia fica sem link, porque não há o que mostrar. */
 function ligar(string $chave, array $lista, string $html, bool $repetido = false): string
 {
     if (contar($lista) === 0) {
@@ -141,7 +144,7 @@ function ligar(string $chave, array $lista, string $html, bool $repetido = false
     }
     // O segundo link da mesma linha é só para o mouse: o teclado e o leitor de tela já têm o primeiro
     $extra = $repetido ? ' tabindex="-1" aria-hidden="true"' : '';
-    return '<a href="' . e(endereco_da_lista($chave)) . "\"$extra>$html</a>";
+    return '<a href="' . e(endereco_da_lista($chave, $lista)) . "\"$extra>$html</a>";
 }
 
 function percentual(int $parte, int $total): string
@@ -154,4 +157,24 @@ function barra(int $valor, int $maximo): string
 {
     $largura = $maximo > 0 ? round(max($valor, 0) / $maximo * 100, 1) : 0;
     return "<span class=\"medida\"><b>$valor</b><svg aria-hidden=\"true\"><rect width=\"$largura%\" height=\"100%\" rx=\"3\"/></svg></span>";
+}
+
+/** Lista de conferência: a primeira coluna é o nome, e a linha inteira abre a ficha em $pagina. */
+function mostrar_conferencia(array $itens, string $nome, string $pagina, array $colunas, array $rotulos, callable $mostrar): void
+{
+    ?>
+        <div class="lista conferencia">
+            <div class="lista-cabecalho" aria-hidden="true"><span><?= e($rotulos[$nome]) ?></span><?php foreach ($colunas as $coluna): ?><span><?= e($rotulos[$coluna]) ?></span><?php endforeach; ?></div>
+            <ul>
+<?php foreach ($itens as $item): ?>
+                <li><a class="linha" href="<?= e($pagina) ?>?id=<?= (int) $item['id'] ?>">
+                    <strong><?= e($item[$nome]) ?></strong>
+<?php foreach ($colunas as $coluna): $valor = $mostrar($item, $coluna); ?>
+                    <span><?php if ($valor !== ''): ?><b class="so-celular"><?= e($rotulos[$coluna]) ?>:</b> <?= e($valor) ?><?php endif; ?></span>
+<?php endforeach; ?>
+                </a></li>
+<?php endforeach; ?>
+            </ul>
+        </div>
+<?php
 }

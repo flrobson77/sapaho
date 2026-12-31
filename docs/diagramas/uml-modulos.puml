@@ -63,6 +63,11 @@ class "dashboard" as das <<utility>> {
   listas_do_dashboard()
   somar_aulas(lista)
 }
+class "dashboard-cursos" as dac <<utility>> {
+  listas_de_cursos()
+  somar_vagas(lista)
+  vagas_que_faltam(vagas, total, minimo)
+}
 class "documentacao" as dcm <<utility>> {
   listar_textos(pasta)
   markdown(texto)
@@ -94,6 +99,8 @@ doc ..> per
 per ..> ses
 doc ..> ses
 ema ..> ace
+dac ..> das
+dac ..> cur
 das -[hidden]- dcm
 bd -[hidden]- pag
 note as geral
