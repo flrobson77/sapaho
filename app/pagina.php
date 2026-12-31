@@ -109,15 +109,28 @@ function mensagem(?string $texto, string $tipo = 'erro'): void
 /** Um campo de formulário com rótulo, ajuda e erro ligados a ele para o leitor de tela. */
 function campo_formulario(string $nome, array $campo, string $valor, ?string $erro, array $sugestoes): void
 {
+    $varias = isset($campo['varias']);
     $descricao = trim((isset($campo['ajuda']) ? "$nome-ajuda " : '') . ($erro !== null ? "$nome-erro" : ''));
     $atributos = 'id="' . e($nome) . '" name="' . e($nome) . '"'
-        . (isset($campo['opcional']) ? '' : ' required')
+        . (isset($campo['opcional']) || $varias ? '' : ' required')
         . ($descricao !== '' ? ' aria-describedby="' . e($descricao) . '"' : '')
         . ($erro !== null ? ' aria-invalid="true"' : '');
     ?>
                 <div class="campo">
+<?php if ($varias): ?>
+                    <span class="rotulo" id="<?= e($nome) ?>-rotulo"><?= e($campo['rotulo']) ?></span>
+                    <div class="varias" id="<?= e($nome) ?>" role="group" aria-labelledby="<?= e($nome) ?>-rotulo"<?=
+                        $descricao !== '' ? ' aria-describedby="' . e($descricao) . '"' : '' ?>>
+<?php foreach ($campo['opcoes'] as $opcao => $rotulo): ?>
+                        <label class="opcao"><input type="checkbox" name="<?= e($nome) ?>[]" value="<?= e((string) $opcao) ?>"<?=
+                            in_array((string) $opcao, explode(',', $valor), true) ? ' checked' : '' ?>> <?= e($rotulo) ?></label>
+<?php endforeach; ?>
+                    </div>
+<?php else: ?>
                     <label for="<?= e($nome) ?>"><?= e($campo['rotulo']) ?></label>
-<?php if (isset($campo['opcoes'])): ?>
+<?php endif; ?>
+<?php if ($varias): ?>
+<?php elseif (isset($campo['opcoes'])): ?>
                     <select <?= $atributos ?>>
 <?php if (isset($campo['vazio']) || !isset($campo['opcoes'][$valor])): ?>
                         <option value=""><?= e($campo['vazio'] ?? 'Escolha') ?></option>

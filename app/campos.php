@@ -1,6 +1,7 @@
 <?php
 // Leitura, validação e comparação de formulários descritos por campos, como os de campos_docente()
-// e campos_curso(). Cada campo diz rótulo, tamanho, tipo ou opções.
+// e campos_curso(). Cada campo diz rótulo, tamanho, tipo ou opções. Com 'varias', a pessoa marca uma ou
+// mais opções, e o valor é o texto delas separado por vírgula, como no tipo SET do MySQL.
 
 declare(strict_types=1);
 
@@ -17,7 +18,12 @@ function opcoes(string ...$textos): array
 function campos_do_formulario(array $campos): array
 {
     $dados = [];
-    foreach ($campos as $nome => $_) {
+    foreach ($campos as $nome => $campo) {
+        if (isset($campo['varias'])) {
+            $marcadas = array_filter((array) ($_POST[$nome] ?? []), is_string(...));
+            $dados[$nome] = implode(',', array_unique($marcadas));
+            continue;
+        }
         $dados[$nome] = trim(preg_replace('/\s+/u', ' ', campo($nome)) ?? '');
     }
     return $dados;
@@ -31,6 +37,8 @@ function problemas_dos_campos(array $campos, array $dados): array
         $valor = $dados[$nome];
         $erro = match (true) {
             $valor === ''                    => isset($campo['opcional']) ? null : 'Preencha este campo.',
+            isset($campo['varias'])          => array_diff(explode(',', $valor), array_keys($campo['opcoes'])) === []
+                ? null : 'Escolha entre as opções.',
             isset($campo['opcoes'])          => isset($campo['opcoes'][$valor]) ? null : 'Escolha uma das opções.',
             ($campo['tipo'] ?? '') === 'number' => numero_no_limite($valor, $campo)
                 ? null : 'Use um número inteiro de ' . ($campo['minimo'] ?? 0) . " a {$campo['maximo']}.",
@@ -74,6 +82,7 @@ function mostrar_campo(array $campo, mixed $valor): string
     $valor = (string) $valor;
     return match (true) {
         $valor === ''                     => '–',
+        isset($campo['varias'])           => str_replace(',', ', ', $valor),
         isset($campo['opcoes'])           => $campo['opcoes'][$valor] ?? $valor,
         ($campo['tipo'] ?? '') === 'date' => date('d/m/Y', strtotime($valor)),
         default                           => $valor,

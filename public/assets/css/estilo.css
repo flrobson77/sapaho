@@ -93,7 +93,7 @@ a { color: var(--verde); }
 .secao small { margin-left: .25rem; font-size: 1rem; font-weight: 400; color: var(--apoio); }
 .conferencia .linha, .conferencia .lista-cabecalho { grid-template-columns: 3fr; grid-auto-flow: column; grid-auto-columns: 2fr; }
 .substitutos .linha, .substitutos .lista-cabecalho { grid-template-columns: 3fr 4fr 2fr 4fr 3fr; }
-.cursos .linha, .cursos .lista-cabecalho { grid-template-columns: 5fr 2fr 3fr 2.5fr 1.25fr 3fr; }
+.cursos .linha, .cursos .lista-cabecalho { grid-template-columns: 5fr 2.5fr 2fr 3fr 2.5fr 1.25fr 3fr; }
 .alerta { color: var(--erro); }
 .so-celular { display: none; }
 
@@ -212,6 +212,9 @@ button:hover, .botao:hover { background: var(--verde-escuro); }
 .formulario .opcao { display: grid; grid-template-columns: auto 1fr; gap: 0 .75rem; align-items: center; margin: 0; padding: .6rem 0; }
 .formulario .opcao input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--verde); }
 .formulario .opcao small { grid-column: 2; font-size: .9rem; font-weight: 400; color: var(--apoio); }
+.formulario .rotulo { font-weight: 600; }
+.formulario .varias { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.formulario .varias .opcao { gap: 0 .5rem; font-weight: 400; }
 .formulario .uma-coluna { display: block; }
 .formulario:has(#vinculo [value="Efetivo"]:checked) .so-substituto { display: none; }
 .senha-manual { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.25rem 2rem; padding: .75rem 0 0 2rem; }
