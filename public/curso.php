@@ -6,7 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/../app/inicio.php';
 
 $usuario = exigir_login(...PERFIS_GESTAO);
-$curso = curso_da_pagina($usuario, tem_perfil($usuario, PERFIS_ACESSO));
+$curso = registro_da_pagina('curso', $usuario, tem_perfil($usuario, PERFIS_ACESSO));
 $id = (int) $curso['id'];
 $excluido = $curso['excluido_em'] !== null;
 

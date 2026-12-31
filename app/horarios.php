@@ -150,7 +150,7 @@ function gravar_horarios(int $cursoId, array $dados, string $versao, array $auto
     $bd->beginTransaction();
     try {
         // A trava na linha do curso vale também para os horários dele
-        $curso = travar_curso($cursoId);
+        $curso = travar_registro('curso', $cursoId);
         $periodos = $curso === null ? [] : periodos_do_curso($curso);
         $campos = campos_dos_horarios($periodos);
         $antes = dados_dos_horarios($periodos, buscar_horarios($cursoId));

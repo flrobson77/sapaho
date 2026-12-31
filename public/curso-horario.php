@@ -6,7 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/../app/inicio.php';
 
 $usuario = exigir_login(...PERFIS_GESTAO);
-$curso = curso_da_pagina($usuario);
+$curso = registro_da_pagina('curso', $usuario);
 $id = (int) $curso['id'];
 $periodos = periodos_do_curso($curso);
 

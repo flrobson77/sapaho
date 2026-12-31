@@ -1,5 +1,5 @@
 <?php
-// Cadastro de cursos: definição dos campos, consulta, gravação e exclusão.
+// Cadastro de cursos: definição dos campos, consulta e gravação. O que é comum aos cadastros fica em app/cadastros.php.
 
 declare(strict_types=1);
 
@@ -53,26 +53,6 @@ function resumo_da_oferta(array $curso): string
     return implode(', ', array_filter($partes));
 }
 
-/** Curso do ?id= da página. Responde 404 e encerra se ele não existe, ou se foi excluído e a página não aceita. */
-function curso_da_pagina(array $usuario, bool $aceitaExcluido = false): array
-{
-    $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-    $curso = false;
-    if (is_int($id)) {
-        $consulta = bd()->prepare('SELECT * FROM cursos WHERE id = ?');
-        $consulta->execute([$id]);
-        $curso = $consulta->fetch();
-    }
-    if (!$curso || ($curso['excluido_em'] !== null && !$aceitaExcluido)) {
-        http_response_code(404);
-        topo_interno('Curso não encontrado', $usuario, 'cursos');
-        echo '<h1>Curso não encontrado</h1><p><a href="cursos.php">Voltar para a lista de cursos</a></p>';
-        rodape();
-        exit;
-    }
-    return $curso;
-}
-
 /** Quem pode coordenar: efetivos da lista. O coordenador atual continua na lista, mesmo que já tenha saído dela. */
 function coordenadores_disponiveis(?int $coordenadorAtual): array
 {
@@ -93,103 +73,13 @@ function cursos_coordenados(int $docenteId): array
     return $consulta->fetchAll(PDO::FETCH_COLUMN);
 }
 
-/**
- * Inclui o curso ($id null) ou altera um existente, e registra no histórico. Devolve ['id' => ...] quando gravou,
- * ou ['erros' => [...]]; a chave 'geral' é o erro que não pertence a um campo.
- */
+/** Inclui o curso ($id null) ou altera um existente. Devolve o mesmo que gravar_registro(). */
 function gravar_curso(?int $id, array $dados, string $versao, array $autor): array
 {
-    $dados = array_map(fn(string $valor): ?string => $valor === '' ? null : $valor, $dados);
-    $colunas = array_keys($dados);    // vêm de campos_curso(), nunca do navegador
-    $bd = bd();
-    $bd->beginTransaction();
-    $atual = null;
-
-    try {
-        if ($id !== null) {
-            // A trava na linha faz a comparação e a gravação valerem como um passo só
-            $atual = travar_curso($id);
-            if ($atual === null || $atual['excluido_em'] !== null
-                || !hash_equals(versao_dos_campos(campos_curso(), $atual), $versao)) {
-                $bd->rollBack();
-                return ['erros' => ['geral' => 'Outra pessoa alterou ou excluiu este curso enquanto você editava, e nada foi gravado. Abra o curso de novo para ver os dados atuais.']];
-            }
-        }
-        if ($dados['coordenador_id'] !== null
-            && !isset(coordenadores_disponiveis($atual['coordenador_id'] ?? null)[$dados['coordenador_id']])) {
-            $bd->rollBack();
-            return ['erros' => ['coordenador_id' => 'O coordenador precisa ser um docente efetivo da lista.']];
-        }
-
-        if ($id === null) {
-            $bd->prepare(
-                'INSERT INTO cursos (' . implode(', ', $colunas) . ')
-                 VALUES (' . implode(', ', array_fill(0, count($colunas), '?')) . ')'
-            )->execute(array_values($dados));
-            $id = (int) $bd->lastInsertId();
-        } else {
-            $bd->prepare('UPDATE cursos SET ' . implode(' = ?, ', $colunas) . ' = ? WHERE id = ?')
-                ->execute([...array_values($dados), $id]);
-        }
-        registrar_alteracao('curso', $id, (int) $autor['id'], $atual === null ? 'Inclusão' : 'Alteração', campos_curso(), $atual, travar_curso($id));
-        $bd->commit();
-        return ['id' => $id];
-    } catch (PDOException $erro) {
-        $bd->rollBack();
-        // 1062: chave única repetida. Deixar o banco decidir evita a corrida entre consultar e gravar.
-        if (($erro->errorInfo[1] ?? null) !== 1062) {
-            throw $erro;
-        }
-        return ['erros' => problemas_de_repeticao($id, $dados)];
-    }
-}
-
-/** Diz qual campo único, código ou apelido, já pertence a outro curso. */
-function problemas_de_repeticao(?int $id, array $dados): array
-{
-    $erros = [];
-    foreach (['codigo' => 'código', 'apelido' => 'apelido'] as $coluna => $nome) {
-        $consulta = bd()->prepare("SELECT excluido_em IS NOT NULL FROM cursos WHERE $coluna = ? AND id <> ?");
-        $consulta->execute([$dados[$coluna], $id ?? 0]);
-        $excluido = $consulta->fetchColumn();
-        if ($excluido !== false) {
-            $erros[$coluna] = (int) $excluido === 1
-                ? "Um curso excluído tem este $nome. Restaure-o em \"Cursos excluídos\" ou use outro $nome."
-                : "Já existe um curso com este $nome.";
-        }
-    }
-    // Vazio só se o outro curso mudou entre a recusa e esta consulta
-    return $erros ?: ['geral' => 'O código ou o apelido estava em uso por outro curso, e nada foi gravado. Salve de novo.'];
-}
-
-/** Lê o curso e o trava até o fim da transação. */
-function travar_curso(int $id): ?array
-{
-    $consulta = bd()->prepare('SELECT * FROM cursos WHERE id = ? FOR UPDATE');
-    $consulta->execute([$id]);
-    return $consulta->fetch() ?: null;
-}
-
-/** Tira o curso da lista ou o devolve a ela. A linha nunca sai do banco. Devolve o problema, ou null se gravou. */
-function mudar_exclusao_curso(int $id, array $autor, bool $excluir): ?string
-{
-    $bd = bd();
-    $bd->beginTransaction();
-    try {
-        $marca = $bd->prepare(
-            $excluir ? 'UPDATE cursos SET excluido_em = NOW() WHERE id = ? AND excluido_em IS NULL'
-                     : 'UPDATE cursos SET excluido_em = NULL WHERE id = ? AND excluido_em IS NOT NULL'
-        );
-        $marca->execute([$id]);
-        if ($marca->rowCount() !== 1) {
-            $bd->rollBack();
-            return 'Outra pessoa já fez isso. Volte para a lista para ver a situação atual.';
-        }
-        registrar_alteracao('curso', $id, (int) $autor['id'], $excluir ? 'Exclusão' : 'Restauração', [], null, []);
-        $bd->commit();
-        return null;
-    } catch (Throwable $erro) {
-        $bd->rollBack();
-        throw $erro;
-    }
+    $conferir = function (?array $atual) use ($dados): array {
+        $permitidos = coordenadores_disponiveis($atual['coordenador_id'] ?? null);
+        return $dados['coordenador_id'] === '' || isset($permitidos[$dados['coordenador_id']])
+            ? [] : ['coordenador_id' => 'O coordenador precisa ser um docente efetivo da lista.'];
+    };
+    return gravar_registro('curso', $id, campos_curso(), $dados, $versao, $autor, ['codigo' => 'código', 'apelido' => 'apelido'], $conferir);
 }

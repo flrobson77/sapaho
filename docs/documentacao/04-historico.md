@@ -11,11 +11,11 @@ Quem mudou o quê, quando, e o que o docente comum enxerga.
 
 ## Como funciona
 
-São duas tabelas, criadas por `banco/04_historico.sql` e estendidas aos cursos por `banco/08_cursos.sql`:
+São duas tabelas, criadas por `banco/04_historico.sql` e estendidas aos cursos por `banco/08_cursos.sql` e aos ambientes por `banco/18_ambientes.sql`:
 
 | Tabela | Uma linha para cada |
 |---|---|
-| `alteracoes` | Gravação: de qual docente ou curso, quem gravou, a ação e o momento |
+| `alteracoes` | Gravação: de qual docente, curso ou ambiente, quem gravou, a ação e o momento |
 | `alteracao_campos` | Campo que mudou naquela gravação, com o valor de antes e o de depois |
 
 O registro é gravado na mesma transação que altera o docente. Ou o banco guarda as duas coisas, ou nenhuma: não existe alteração sem registro, nem registro de algo que falhou. Essa propriedade se chama atomicidade.
@@ -24,7 +24,7 @@ Depois do `UPDATE`, o sistema lê a linha de novo e compara o banco de antes com
 
 ## Um histórico para tudo
 
-A tabela se chamava `alteracoes_docente`. Com os cursos, virou `alteracoes`, com uma coluna para cada tipo: `docente_id` e `curso_id`. Uma restrição do banco exige que só uma esteja preenchida.
+A tabela se chamava `alteracoes_docente`. Com os cursos, virou `alteracoes`, com uma coluna para cada tipo: `docente_id`, `curso_id` e, depois, `ambiente_id`. Uma restrição do banco exige que só uma esteja preenchida.
 
 A outra opção seria um par tipo e id genérico. Ela dispensaria colunas novas, mas nenhuma chave estrangeira apontaria para tabelas diferentes, e o banco aceitaria o histórico de um curso que não existe.
 

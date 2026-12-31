@@ -21,8 +21,17 @@ class "substitutos" as sub <<utility>> {
 class "cursos" as cur <<utility>> {
   listar_cursos(excluidos)
   gravar_curso(id, dados, versao, autor)
-  mudar_exclusao_curso(id, autor, excluir)
   coordenadores_disponiveis(coordenadorAtual)
+}
+class "ambientes" as amb <<utility>> {
+  listar_ambientes(excluidos)
+  codigo_do_ambiente(digitado)
+  problemas_do_ambiente(dados)
+}
+class "cadastros" as cad <<utility>> {
+  registro_da_pagina(cadastro, usuario, aceitaExcluido)
+  gravar_registro(cadastro, id, campos, dados, ...)
+  mudar_exclusao_registro(cadastro, id, autor, excluir)
 }
 class "horarios" as hor <<utility>> {
   buscar_horarios(cursoId)
@@ -86,8 +95,14 @@ class "pagina" as pag <<utility>> {
   mensagem(texto, tipo)
   e(texto)
 }
-cur <..> his
+cur ..> cad
+cur <.. his
 hor ..> cur
+hor ..> cad
+cad ..> his
+cad ..> cam
+amb <.. his
+amb ..> cam
 hor <..> his
 hor ..> cam
 dac ..> hor

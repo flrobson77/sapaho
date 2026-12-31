@@ -6,7 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/../app/inicio.php';
 
 $usuario = exigir_login(...PERFIS_ACESSO);
-$curso = curso_da_pagina($usuario, true);
+$curso = registro_da_pagina('curso', $usuario, true);
 $id = (int) $curso['id'];
 $excluido = $curso['excluido_em'] !== null;
 $erro = null;
@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // O botão diz o que a pessoa viu: se a situação mudou nesse meio tempo, a função recusa
     $restaurar = campo('acao') === 'restaurar';
     $erro = csrf_valido()
-        ? mudar_exclusao_curso($id, $usuario, !$restaurar)
+        ? mudar_exclusao_registro('curso', $id, $usuario, !$restaurar)
         : 'A página ficou aberta por muito tempo. Confirme de novo.';
     if ($erro === null) {
         $_SESSION['aviso'] = $restaurar ? 'Curso de volta à lista.' : "{$curso['descricao']} saiu da lista de cursos.";

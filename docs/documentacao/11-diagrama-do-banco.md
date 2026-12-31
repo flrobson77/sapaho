@@ -35,7 +35,7 @@ As chaves `id` e as que apontam para elas são INT UNSIGNED. A visão `vw_docent
 - **Substitui** virou `titular_id`, que aponta para a própria tabela. É um autorrelacionamento.
 - **Coordena** virou `coordenador_id`, em `cursos`. Um docente pode coordenar vários cursos, e um curso pode estar sem coordenador.
 - **Segue** virou a tabela `curso_horarios`, com a chave formada pelo curso e pelo período. Cada curso tem um horário por período da oferta.
-- **Sofre e faz** são duas chaves estrangeiras para `docentes`: de quem é a ficha e quem gravou. **Registra** é a mesma ideia para o curso, em `curso_id`. Cada alteração é de um docente ou de um curso, nunca dos dois.
+- **Sofre e faz** são duas chaves estrangeiras para `docentes`: de quem é a ficha e quem gravou. **Registra** é a mesma ideia para o curso, em `curso_id`, e **guarda**, para o ambiente, em `ambiente_id`. Cada alteração é de um só deles.
 - **Tentativa de login** não se liga a ninguém de propósito, porque o e-mail digitado pode não existir.
 
 ## Regra que o banco não garante
